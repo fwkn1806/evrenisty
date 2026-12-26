@@ -83,8 +83,8 @@ export function yaziAlani({ tekSatir = false, onyaz, ...ozellikler }) {
       alan.value = alan.value.replace(/\s*[\r\n]+\s*/g, " ");
       alan.setSelectionRange(yer, yer);
     }
-    boyunaUy(alan);
     onyaz?.(alan.value);
+    boyunaUy(alan); // onyaz yazı boyunu değiştirebilir, ölçü ondan sonra alınır.
   });
   if (tekSatir) {
     alan.addEventListener("keydown", (olay) => {
