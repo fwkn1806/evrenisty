@@ -143,32 +143,41 @@ export function geriKoy(dunya, { kart, baglar, eslesmeler }) {
 }
 
 // Hiç dokunulmamış kart: ekranlar bunu sessizce kaldırabilir.
-export const kartBos = (dunya, kart) => !kart.ad.trim() && !kart.ozet.trim() && !kart.metin.trim() && !kart.gorsel
+export const kartBos = (dunya, kart) => Boolean(kart) && !kart.ad.trim() && !kart.ozet.trim() && !kart.metin.trim() && !kart.gorsel
   && !kart.takmaAdlar.length && !kart.ozellikler.some((o) => o.deger.trim())
   && !dunya.baglar.some((b) => b.kaynak === kart.kimlik || b.hedef === kart.kimlik);
 
 /* Bağlar */
 
-export function bagEkle(dunya, { kimlik, kaynak, hedef, etiket = "" }) {
+// etiket: kaynağın gözünden hedef ("ustası"). karsi: hedefin gözünden kaynak ("çırağı").
+const BAG_ALANLARI = { etiket: (v) => kes(v, SINIR.etiket), karsi: (v) => kes(v, SINIR.etiket) };
+
+export function bagEkle(dunya, { kimlik, kaynak, hedef, etiket = "", karsi = "" }) {
   if (kaynak === hedef) throw new EvrenHatasi("BAG_KENDINE", "Bir kayıt kendine bağlanamaz.");
   if (!kartBul(dunya, kaynak) || !kartBul(dunya, hedef)) throw kartYok();
-  const bag = { kimlik, kaynak, hedef, etiket: kes(etiket, SINIR.etiket) };
+  const bag = { kimlik, kaynak, hedef, ...alanlariUygula(BAG_ALANLARI, { etiket, karsi }) };
   return { ...dunya, baglar: [...dunya.baglar.filter((b) => b.kimlik !== kimlik), bag] };
 }
 
-export function bagDegistir(dunya, kimlik, { etiket }) {
-  return { ...dunya, baglar: dunya.baglar.map((b) => (b.kimlik === kimlik ? { ...b, etiket: kes(etiket, SINIR.etiket) } : b)) };
+export function bagDegistir(dunya, kimlik, degisim) {
+  const alanlar = alanlariUygula(BAG_ALANLARI, degisim);
+  return { ...dunya, baglar: dunya.baglar.map((b) => (b.kimlik === kimlik ? { ...b, ...alanlar } : b)) };
 }
 
 export const bagSil = (dunya, kimlik) => ({ ...dunya, baglar: dunya.baglar.filter((b) => b.kimlik !== kimlik) });
 
-// Bir kartın iki yöndeki bağları: [{ bag, kart, giden }]. giden: bağ bu karttan çıkıyor.
+// Bir kartın iki yöndeki bağları: [{ bag, kart, alan, etiket, ters }]
+//   kart    Öteki kart
+//   alan    Bu kartın gözünden yazılan etiketin alanı: "etiket" ya da "karsi"
+//   etiket  Gösterilecek yazı. Bu taraf boşsa öteki tarafın yazdığı, o zaman ters: true
 export function kartinBaglari(dunya, kimlik) {
   return dunya.baglar.flatMap((bag) => {
     const giden = bag.kaynak === kimlik;
     if (!giden && bag.hedef !== kimlik) return [];
     const kart = kartBul(dunya, giden ? bag.hedef : bag.kaynak);
-    return kart ? [{ bag, kart, giden }] : [];
+    if (!kart) return [];
+    const [alan, oteki] = giden ? ["etiket", "karsi"] : ["karsi", "etiket"];
+    return [{ bag, kart, alan, etiket: bag[alan] || bag[oteki] || "", ters: !bag[alan] && Boolean(bag[oteki]) }];
   });
 }
 

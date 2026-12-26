@@ -76,8 +76,12 @@ test("dünya bilgileri", () => {
 
 test("bağ kuruluyor, iki taraftan da görünüyor", () => {
   let dunya = bagEkle(uclu(), { kimlik: "1", kaynak: "a", hedef: "b", etiket: "ustası" });
-  assert.deepEqual(kartinBaglari(dunya, "a").map(({ kart, giden }) => [kart.kimlik, giden]), [["b", true]]);
-  assert.deepEqual(kartinBaglari(dunya, "b").map(({ kart, giden }) => [kart.kimlik, giden]), [["a", false]]);
+  const gor = (kimlik) => kartinBaglari(dunya, kimlik).map(({ kart, alan, etiket, ters }) => [kart.kimlik, alan, etiket, ters]);
+  assert.deepEqual(gor("a"), [["b", "etiket", "ustası", false]]);
+  assert.deepEqual(gor("b"), [["a", "karsi", "ustası", true]]);
+  dunya = bagDegistir(dunya, "1", { karsi: "çırağı" });
+  assert.deepEqual(gor("b"), [["a", "karsi", "çırağı", false]]);
+  assert.throws(() => bagDegistir(dunya, "1", { kaynak: "c" }), TypeError);
   dunya = bagDegistir(dunya, "1", { etiket: "hocası" });
   assert.equal(dunya.baglar[0].etiket, "hocası");
   assert.deepEqual(bagSil(dunya, "1").baglar, []);
@@ -125,6 +129,7 @@ test("dokunulmamış kart boş sayılıyor", () => {
   const dunya = kur(["a", "karakter", ""], ["b", "karakter", "Baran"]);
   assert.equal(kartBos(dunya, kartBul(dunya, "a")), true);
   assert.equal(kartBos(dunya, kartBul(dunya, "b")), false);
+  assert.equal(kartBos(dunya, null), false);
   const bagli = bagEkle(dunya, { kimlik: "1", kaynak: "b", hedef: "a" });
   assert.equal(kartBos(bagli, kartBul(bagli, "a")), false);
   const ozellikli = kartDegistir(dunya, "a", { ozellikler: [{ kimlik: "o", ad: "Yaş", deger: "19" }] });

@@ -318,27 +318,27 @@ void main() {
 
   // Işığa doğru yürü, arada daha yüksek bir yer varsa burası gölgede.
   vec2 yol = normalize(uIsik.xy);
-  float egim = uIsik.z / length(uIsik.xy), golge = 1.0, r = 1.5 + tane(gl_FragCoord.xy);
+  float egim = uIsik.z / length(uIsik.xy), golge = 1.0, r = 1.2 + 0.6 * tane(gl_FragCoord.xy);
   for (int s = 0; s < uGolgeAdim; s++) {
     float fark = (Y(p + ivec2(yol * r + 0.5)) - h) * uDiklik - r * px * egim;
-    golge = min(golge, 1.0 - clamp(fark / (r * px * 0.22 + 0.002), 0.0, 1.0));
-    r = r * 1.13 + 0.6;
+    golge = min(golge, 1.0 - clamp(fark / (r * px * 0.30 + 0.003), 0.0, 1.0));
+    r = r * 1.115 + 0.55;
   }
 
   float duz = max(dot(n, L), 0.0) * golge, yan = max(dot(n, normalize(vec3(-L.y, L.x, 0.9))), 0.0);
   float isik = 0.12 * acik + 0.80 * duz * mix(0.55, 1.0, acik) + 0.10 * yan * acik;
   vec3 c = mix(vec3(0.080, 0.080, 0.078), vec3(0.655, 0.648, 0.628), pow(clamp(isik, 0.0, 1.0), 1.30));
-  c = mix(c, c * uBoya, 0.62) * 0.80;
+  c = mix(c, c * uBoya, 0.40) * 0.80;
 
   if (uSu.x > 0.0 && su > 0.0) {
     float k = su / 2.2, cz = k * 30.0, fw = fwidth(cz);
     float cizgi = 1.0 - smoothstep(0.4, 1.5, abs(fract(cz - 0.5) - 0.5) / max(fw, 1e-4));
     vec3 deniz = vec3(0.068, 0.069, 0.069) + 0.026 * exp(-k * 5.5) + 0.085 * cizgi * exp(-k * 7.0) * (1.0 - smoothstep(0.35, 0.8, fw));
-    c = mix(c, mix(deniz, deniz * uBoya, 0.5) * mix(0.72, 1.0, golge), smoothstep(0.0, 0.0012, su));
+    c = mix(c, mix(deniz, deniz * uBoya, 0.3) * mix(0.72, 1.0, golge), smoothstep(0.0, 0.0012, su));
   }
   if (uSu.y > 0.0) c = mix(c, vec3(0.060, 0.061, 0.061) * mix(0.6, 1.0, golge), smoothstep(0.35, 0.65, su));
   if (uSu.z > 0.0) {
-    vec3 sis = mix(vec3(0.205, 0.204, 0.200), vec3(0.205, 0.204, 0.200) * uBoya, 0.55);
+    vec3 sis = mix(vec3(0.205, 0.204, 0.200), vec3(0.205, 0.204, 0.200) * uBoya, 0.35);
     c = mix(c, sis, (1.0 - smoothstep(0.035, 0.105, h)) * 0.97 * uSu.z);
   }
   c += (tane(gl_FragCoord.xy + 0.7) - 0.5) / 255.0 * 1.6; // Koyu tonlarda basamak oluşmasın.

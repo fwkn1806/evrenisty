@@ -1,44 +1,91 @@
 // Sitenin başladığı yer: adrese göre doğru ekranı gösterir.
-// Her ekran işlevi { parca, baslik } verir.
+//
+//   #/                                kütüphane
+//   #/yeni                            dünya kurma
+//   #/dunya/<kimlik>                  dünyanın kapağı
+//   #/dunya/<kimlik>/<tür>            o türün listesi
+//   #/dunya/<kimlik>/kart/<kimlik>    tek bir kayıt
+//
+// Ekran işlevleri şunu verir:
+//   { parca, baslik, acilinca?, birak?, git? }
+//   acilinca  Sayfaya yerleşince çağrılır.
+//   birak     Ekrandan çıkarken çağrılır.
+//   git       Aynı dünyanın içinde başka sayfaya geçer (yalnızca çalışma alanı).
 
-import { kayitKalici } from "../depo.js";
-import { dunyaEkrani } from "./dunya.js";
-import { girisEkrani } from "./giris.js";
-import { hataEkrani } from "./hata.js";
+import { hataMesaji } from "../hata.js";
+import { h } from "./ortak.js";
+import { kurulumEkrani } from "./kurulum.js";
+import { kutuphaneEkrani } from "./kutuphane.js";
+import { calismaEkrani } from "./calisma.js";
 
 const ana = document.getElementById("ana");
+const sure = (ms) => new Promise((tamam) => setTimeout(tamam, ms));
 
-let sira = 0;
-async function goster({ ilk = false } = {}) {
-  const benim = ++sira;
-  const eslesme = location.hash.match(/^#\/dunya\/([\w-]+)$/);
-  let ekran;
-  try {
-    ekran = eslesme ? await dunyaEkrani(eslesme[1]) : await girisEkrani();
-  } catch (hata) {
-    console.error(hata);
-    ekran = hataEkrani(hata);
-  }
-  if (benim !== sira) return; // Bu arada başka bir ekrana geçildi.
-  document.title = ekran.baslik;
-  ana.replaceChildren(ekran.parca);
-  if (!ilk) {
-    window.scrollTo(0, 0);
-    ana.querySelector("h1[tabindex]")?.focus();
-  }
+function durumEkrani({ baslik, metin, eylem }) {
+  return {
+    baslik: `${baslik} - evrenisty`,
+    parca: h("div", { class: "durum-ekrani" }, h("h1", { tabindex: "-1" }, baslik), h("p", { role: "alert" }, metin), h("div", {}, eylem)),
+  };
+}
+const bulunamadi = () => durumEkrani({
+  baslik: "Bu dünya bulunamadı",
+  metin: "Silinmiş ya da başka bir tarayıcıda kurulmuş olabilir.",
+  eylem: h("a", { class: "dugme", href: "#/" }, "Dünyalarına dön"),
+});
+const acilamadi = (hata) => durumEkrani({
+  baslik: "Dünyaların açılamadı",
+  metin: hataMesaji(hata),
+  eylem: h("button", { type: "button", class: "dugme", onclick: () => location.reload() }, "Sayfayı yenile"),
+});
+
+async function ekranKur({ ekran, kimlik, alt }) {
+  if (ekran === "yeni") return kurulumEkrani();
+  if (ekran === "dunya") return (await calismaEkrani(kimlik, alt)) ?? bulunamadi();
+  return kutuphaneEkrani();
 }
 
-async function kayitUyarisi() {
-  try {
-    if (await kayitKalici()) return;
-  } catch {
-    return; // Hata ekranı zaten durumu anlatıyor.
+function adres() {
+  const [, ekran, kimlik, ...alt] = location.hash.split("/");
+  return { ekran: ekran ?? "", kimlik, alt };
+}
+
+let simdiki = null; // { ekran, kimlik, alt, birak, git, ... }
+let sira = 0;
+
+async function goster({ ilk = false } = {}) {
+  const benim = ++sira;
+  const hedef = adres();
+
+  if (simdiki?.git && hedef.ekran === "dunya" && hedef.kimlik === simdiki.kimlik) {
+    document.title = await simdiki.git(hedef.alt);
+    return;
   }
-  const uyari = document.querySelector(".uyari");
-  uyari.textContent = "Tarayıcın kayıt tutulmasına izin vermiyor: sayfayı kapatınca dünyaların silinir.";
-  uyari.classList.add("hata");
+
+  let ekran;
+  try {
+    ekran = await ekranKur(hedef);
+  } catch (hata) {
+    console.error(hata);
+    ekran = acilamadi(hata);
+  }
+  if (benim !== sira) {
+    ekran.birak?.();
+    return; // Bu arada başka bir ekrana geçildi.
+  }
+
+  const yerlestir = async () => {
+    simdiki?.birak?.();
+    simdiki = { ...hedef, ...ekran };
+    document.title = ekran.baslik;
+    ana.replaceChildren(ekran.parca);
+    window.scrollTo(0, 0);
+    // Kapak çizimi yetişirse geçiş onunla başlar, yetişmezse beklemeyiz.
+    await Promise.race([ekran.acilinca?.(), sure(300)]);
+    if (!ilk && !ana.contains(document.activeElement)) ana.querySelector("[tabindex='-1']")?.focus({ preventScroll: true });
+  };
+  if (ilk || !document.startViewTransition || document.hidden) await yerlestir();
+  else await document.startViewTransition(yerlestir).updateCallbackDone.catch(() => {});
 }
 
 window.addEventListener("hashchange", () => goster());
 goster({ ilk: true });
-kayitUyarisi();

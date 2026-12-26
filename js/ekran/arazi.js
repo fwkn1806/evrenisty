@@ -30,7 +30,8 @@ const TURLER = {
 };
 
 const azHareket = matchMedia("(prefers-reduced-motion: reduce)");
-const kare = () => new Promise((tamam) => requestAnimationFrame(tamam));
+// Ekran geçişi sırasında requestAnimationFrame durur, bu yüzden zamanlayıcı kullanılıyor.
+const biraz = () => new Promise((tamam) => setTimeout(tamam, 12));
 
 // Pigmentin rengi, parlaklığı değiştirmeden araziye karışır.
 function boyaVektoru(renk) {
@@ -77,7 +78,7 @@ class Motor {
     gl.bindAttribLocation(p, 0, "a");
     gl.linkProgram(p);
     if (this.paralel) {
-      while (!this.kayip && !gl.getProgramParameter(p, this.paralel.COMPLETION_STATUS_KHR)) await kare();
+      while (!this.kayip && !gl.getProgramParameter(p, this.paralel.COMPLETION_STATUS_KHR)) await biraz();
     }
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
       throw new Error(`Arazi programı (${ad}) derlenemedi: ${gl.getShaderInfoLog(parcalar[1]) || gl.getProgramInfoLog(p)}`);
@@ -204,7 +205,7 @@ class Sahne {
       gl.uniform3fv(yer("uIsik"), isik);
       gl.uniform3fv(yer("uBoya"), boya);
       gl.uniform3fv(yer("uSu"), su);
-      gl.uniform1i(yer("uGolgeAdim"), 40);
+      gl.uniform1i(yer("uGolgeAdim"), 44);
     }, [["uY0", this.eski.y], ["uY1", this.yeni.y], ["uA0", this.eski.a], ["uA1", this.yeni.a]]);
     return tuval;
   }
@@ -378,7 +379,7 @@ export function canliArazi(tuval, ilkAyar) {
 export async function karadaYer(ayar, sans = Math.random) {
   const [en, boy] = [120, 54];
   const nokta = (i, j) => ({ x: (i / en - 0.5) * HARITA_ENI, y: ((j / boy - 0.5) * HARITA_ENI * boy) / en });
-  const rastgele = () => nokta((0.1 + 0.8 * sans()) * en, (0.15 + 0.7 * sans()) * boy);
+  const rastgele = () => nokta((0.1 + 0.8 * sans()) * en, (0.36 + 0.5 * sans()) * boy);
   try {
     const m = motorAl();
     const [program, ortak] = await Promise.all([m.yukseklik(ayar.tur), m.ortaklar()]);
@@ -390,7 +391,7 @@ export async function karadaYer(ayar, sans = Math.random) {
     gl.readPixels(0, 0, en, boy, gl.RGBA, gl.UNSIGNED_BYTE, veri);
     sahne.birak();
     const kara = [];
-    for (let j = Math.round(boy * 0.14); j < boy * 0.86; j++) {
+    for (let j = Math.round(boy * 0.36); j < boy * 0.88; j++) { // Altta dünyanın adı yazıyor.
       for (let i = Math.round(en * 0.08); i < en * 0.92; i++) {
         if (veri[(j * en + i) * 4 + 3] === 0) kara.push([i, j]);
       }

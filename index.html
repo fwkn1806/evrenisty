@@ -6,98 +6,17 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Evrenini kendin tasarla: dünyanı kur, içini doldur, bağlarını gör.">
   <title>evrenisty</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231b2d34'/%3E%3Cpath d='M8 21 15 10 24 18' fill='none' stroke='%23e9e5d8' stroke-width='1.5'/%3E%3Cg fill='%23e9e5d8'%3E%3Ccircle cx='8' cy='21' r='2.5'/%3E%3Ccircle cx='15' cy='10' r='3.5'/%3E%3Ccircle cx='24' cy='18' r='2.5'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23131312'/%3E%3Cg fill='none' stroke='%23e8e5dc' stroke-width='1.4'%3E%3Cpath d='M12.3 2.600c5.300 0 9 3.100 9 8.500 0 5.800-3.800 10.200-9.500 10.200-5.500 0-9-3.800-9-9.300 0-5.700 3.900-9.400 9.500-9.400Z'/%3E%3Cpath d='M12.800 8c2.500 0 3.900 1.400 3.900 3.700 0 2.700-1.700 4.700-4.300 4.700S8.100 14.800 8.100 12.300C8.100 9.700 10 8 12.800 8Z'/%3E%3C/g%3E%3C/svg%3E">
+    <meta name="theme-color" content="#131312">
+  <link rel="stylesheet" href="css/temel.css">
+  <link rel="stylesheet" href="css/kutuphane.css">
+  <link rel="stylesheet" href="css/calisma.css">
+  <link rel="stylesheet" href="css/sayfa.css">
   <script type="module" src="js/ekran/ana.js"></script>
 </head>
 <body>
-  <header class="ust">
-    <a class="marka" href="#/">evrenisty</a>
-    <p class="uyari">Dünyaların yalnızca bu tarayıcıda saklanır.</p>
-  </header>
-
-  <main id="ana">
-    <noscript><p>evrenisty'nin çalışması için tarayıcında JavaScript açık olmalı.</p></noscript>
-  </main>
-
-  <template id="sablon-giris">
-    <div class="kurulum">
-      <form class="kurulum-form" novalidate>
-        <h1 tabindex="-1">Yeni bir dünya kur</h1>
-
-        <div class="alan">
-          <label for="ad">Dünyanın adı</label>
-          <input id="ad" name="ad" class="ad-girdisi" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="ad-hata">
-          <p class="hata" id="ad-hata" role="alert"></p>
-        </div>
-
-        <fieldset class="turler">
-          <legend>Türü</legend>
-        </fieldset>
-
-        <div class="alan">
-          <label for="aciklama">Kısaca nasıl bir yer? <span class="soluk">(istersen)</span></label>
-          <textarea id="aciklama" name="aciklama" rows="3" maxlength="500"></textarea>
-        </div>
-
-        <div class="gonder">
-          <button type="submit" class="dugme">Dünyayı kur</button>
-          <p class="hata kayit-hatasi" role="alert"></p>
-        </div>
-      </form>
-
-      <figure class="gokyuzu">
-        <div class="levha"></div>
-        <figcaption>Yazdığın her harf bu gökyüzünde bir yıldız olur.</figcaption>
-      </figure>
-    </div>
-
-    <section class="dunyalar" aria-labelledby="dunyalar-baslik" hidden>
-      <h2 id="dunyalar-baslik">Dünyaların</h2>
-      <ul class="dunya-listesi"></ul>
-    </section>
-  </template>
-
-  <template id="sablon-dunya">
-    <article class="dunya">
-      <div class="dunya-yazi">
-        <p class="dunya-tur"></p>
-        <h1 tabindex="-1"></h1>
-        <p class="dunya-aciklama"></p>
-        <p class="soluk">Bu dünya henüz boş. Karakter, mekân ve diğer kartlar sonraki parçalarda eklenecek.</p>
-        <p class="dunya-islemleri">
-          <a href="#/">Dünyalarına dön</a>
-          <button type="button" class="yazi-dugme sil-ac">Dünyayı sil</button>
-        </p>
-      </div>
-      <div class="levha"></div>
-    </article>
-
-    <dialog class="onay" aria-labelledby="sil-baslik" aria-describedby="sil-aciklama">
-      <h2 id="sil-baslik"></h2>
-      <p id="sil-aciklama">İçindeki her şeyle birlikte silinir. Bunu geri alamazsın.</p>
-      <p class="hata" role="alert"></p>
-      <div class="onay-dugmeleri">
-        <button type="button" class="dugme vazgec" autofocus>Vazgeç</button>
-        <button type="button" class="dugme tehlikeli sil">Dünyayı sil</button>
-      </div>
-    </dialog>
-  </template>
-
-  <template id="sablon-yok">
-    <div class="yok">
-      <h1 tabindex="-1">Bu dünya bulunamadı</h1>
-      <p>Silinmiş ya da başka bir tarayıcıda kurulmuş olabilir.</p>
-      <p><a href="#/">Dünyalarına dön</a></p>
-    </div>
-  </template>
-
-  <template id="sablon-hata">
-    <div class="yok">
-      <h1 tabindex="-1">Dünyaların açılamadı</h1>
-      <p class="hata-mesaji" role="alert"></p>
-      <button type="button" class="dugme">Sayfayı yenile</button>
-    </div>
-  </template>
+  <div id="ana">
+    <noscript><div class="durum-ekrani"><p>evrenisty'nin çalışması için tarayıcında JavaScript açık olmalı.</p></div></noscript>
+  </div>
 </body>
 </html>

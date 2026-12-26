@@ -1,0 +1,225 @@
+/* evrenisty tasarım sistemi: renkler, yazılar, ortak parçalar.
+   Yazı tiplerinin lisansları fonts/ klasöründe (SIL Open Font License). */
+
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../fonts/newsreader-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../fonts/newsreader-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("../fonts/newsreader-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 800; font-display: swap; src: url("../fonts/newsreader-latin-ext-wght-italic.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap; src: url("../fonts/commissioner-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap; src: url("../fonts/commissioner-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Castoro Titling"; font-display: swap; src: url("../fonts/castoro-titling-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "Castoro Titling"; font-display: swap; src: url("../fonts/castoro-titling-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-02BA, U+1E00-1EFF; }
+@font-face { font-family: "Gowun Batang"; font-display: swap; src: url("../fonts/gowun-batang-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "Gowun Batang"; font-display: swap; src: url("../fonts/gowun-batang-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-0130, U+0132-02BA, U+1E00-1EFF; }
+
+:root {
+  /* Zeminler: kömür, antrasit, bazalt */
+  --komur: #131312;
+  --antrasit: #1a1a18;
+  --bazalt: #242421;
+  /* Çizgiler */
+  --cizgi: #2e2e2a;
+  --cizgi-guclu: #4b4a44;
+  /* Yazılar: kemik, kül, kurşun */
+  --kemik: #e8e5dc;
+  --kul: #b0ada2;
+  --kursun: #8b887e;
+  /* Tek vurgu rengi: açık olan dünyanın pigmenti */
+  --pigment: #d6d1c4;
+  --hata: #d99389;
+
+  --metin: "Newsreader", Georgia, "Times New Roman", serif;
+  --arayuz: "Commissioner", system-ui, sans-serif;
+
+  --yay: cubic-bezier(0.22, 0.75, 0.2, 1);
+  --serit: 3rem; /* Üst şeridin yüksekliği */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--komur);
+  color: var(--kemik);
+  font: 400 0.875rem/1.5 var(--arayuz);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+#ana { min-height: 100dvh; }
+
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+h1, h2, h3 { font: inherit; }
+a { color: inherit; text-decoration: none; }
+img, canvas, svg { display: block; }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+::selection { background: color-mix(in srgb, var(--pigment) 34%, transparent); color: var(--kemik); }
+:focus-visible { outline: 1.5px solid var(--pigment); outline-offset: 2px; }
+:focus:not(:focus-visible), [tabindex="-1"]:focus { outline: none; }
+* { scrollbar-width: thin; scrollbar-color: #3b3a35 transparent; }
+
+.gizli-metin {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Düz yazı alanları: kutu yok, yazı sayfanın kendisi gibi durur. */
+.yalin {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+.yalin:focus { outline: none; }
+.yalin::placeholder { color: var(--kursun); opacity: 1; }
+
+/* Düğmeler */
+.dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--kemik);
+  border-radius: 2px;
+  background: var(--kemik);
+  color: var(--komur);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms, border-color 160ms, color 160ms;
+}
+.dugme:hover { background: #fff; border-color: #fff; }
+.dugme:active { background: var(--kul); border-color: var(--kul); }
+.dugme[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.dugme.sade { border-color: var(--cizgi-guclu); background: none; color: var(--kemik); font-weight: 500; }
+.dugme.sade:hover { border-color: var(--kemik); }
+.dugme.tehlikeli { border-color: var(--hata); background: none; color: var(--hata); }
+.dugme.tehlikeli:hover { background: var(--hata); color: var(--komur); }
+
+.ikon-dugme {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--kul);
+  transition: background-color 160ms, color 160ms;
+}
+.ikon-dugme:hover { background: var(--bazalt); color: var(--kemik); }
+.ikon-dugme[aria-pressed="true"], .ikon-dugme[aria-expanded="true"] { color: var(--kemik); }
+
+.yazi-dugme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--kul);
+  text-align: left;
+  transition: color 160ms;
+}
+.yazi-dugme:hover { color: var(--kemik); }
+.yazi-dugme.tehlikeli:hover { color: var(--hata); }
+
+.ikon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; }
+
+/* Dünya adları: her tür kendi harita yazısını kullanır. */
+.harf { text-transform: uppercase; overflow-wrap: break-word; }
+.harf-fantastik { font-family: "Castoro Titling", var(--metin); letter-spacing: 0.09em; }
+.harf-bilimkurgu { font-family: var(--arayuz); font-weight: 200; letter-spacing: 0.2em; }
+.harf-modern { font-family: var(--arayuz); font-weight: 640; letter-spacing: 0.015em; }
+.harf-murim { font-family: "Gowun Batang", var(--metin); letter-spacing: 0.1em; }
+.harf-bos { font-family: var(--metin); font-weight: 300; letter-spacing: -0.01em; text-transform: none; }
+
+/* Kabartma harita */
+.arazi { background: var(--antrasit); opacity: 0; transition: opacity 700ms var(--yay); }
+.arazi.cizildi { opacity: 1; }
+
+/* Marka */
+.marka { display: inline-flex; align-items: center; gap: 0.65rem; font: 400 1.25rem/1 var(--metin); letter-spacing: 0.005em; }
+.marka svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.1; }
+
+/* Bildirim */
+.bildirimler {
+  position: fixed;
+  z-index: 60;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  transform: translateX(-50%);
+}
+.bildirim {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 2px;
+  background: var(--kemik);
+  color: var(--komur);
+  animation: yuksel 260ms var(--yay);
+}
+.bildirim button { padding: 0.25rem 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.bildirim :focus-visible { outline-color: var(--komur); }
+@keyframes yuksel { from { transform: translateY(0.75rem); opacity: 0; } }
+
+/* Onay penceresi */
+.onay {
+  width: min(100% - 2.5rem, 31rem);
+  padding: 2.25rem;
+  border: 1px solid var(--cizgi-guclu);
+  border-radius: 0;
+  background: var(--antrasit);
+  color: inherit;
+}
+.onay::backdrop { background: rgb(8 8 8 / 0.72); }
+.onay[open] { animation: yuksel 240ms var(--yay); }
+.onay h2 { font: 300 1.9rem/1.15 var(--metin); letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.onay p { margin-top: 0.9rem; color: var(--kul); font-size: 0.95rem; }
+.onay .hata-yazisi { color: var(--hata); }
+.onay-dugmeleri { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+.hata-yazisi { color: var(--hata); }
+.hata-yazisi:empty { display: none; }
+
+/* Tek cümlelik ekranlar: bulunamadı, açılamadı */
+.durum-ekrani { display: grid; align-content: center; gap: 1.5rem; min-height: 100dvh; padding: 2rem clamp(1.5rem, 8vw, 8rem); }
+.durum-ekrani h1 { font: 300 clamp(2.5rem, 7vw, 5rem)/1.02 var(--metin); letter-spacing: -0.02em; text-wrap: balance; }
+.durum-ekrani p { max-width: 36rem; color: var(--kul); font-size: 1.05rem; }
+
+/* Ekranlar arası geçiş */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: ease; }
+::view-transition-group(kapak) { animation-duration: 620ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+::view-transition-old(kapak), ::view-transition-new(kapak) { height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
