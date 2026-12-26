@@ -3,7 +3,7 @@
 import { EvrenHatasi } from "./hata.js";
 import { tohumla } from "./metin.js";
 
-export const SURUM = 1;
+const SURUM = 1;
 
 export const SINIR = {
   dunyaAdi: 60,

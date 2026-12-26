@@ -4,8 +4,8 @@
 |---|---|---|
 | 1 | İskelet: şema, tasarım, dünya kurma | bitti |
 | 2 | Kalıcı kayıt ve dünya silme | bitti |
-| 3 | Kartlar: ekleme, düzenleme, silme | sırada |
-| 4 | Dosya indirme ve yükleme, yedek hatırlatması | bekliyor |
+| 3 | Yeni tasarım, kartlar, özellikler, bağlar, görseller, harita, arama | bitti |
+| 4 | Dosya indirme ve yükleme, yedek hatırlatması | sırada |
 | 5 | Otomatik link | bekliyor |
 | 6 | Güç sistemi | bekliyor |
 | 7 | İlişki ağı | bekliyor |

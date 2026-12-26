@@ -55,7 +55,7 @@ export function neZaman(iso) {
 /* Kendi boyuna uyan yazı alanı */
 
 const kendiBuyur = CSS.supports("field-sizing", "content");
-export function boyunaUy(alan) {
+function boyunaUy(alan) {
   if (kendiBuyur) return;
   alan.style.height = "auto";
   alan.style.height = `${alan.scrollHeight}px`;

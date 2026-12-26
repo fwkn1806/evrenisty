@@ -11,7 +11,7 @@ function adresle({ blob, kucuk }) {
   return { buyuk, kucuk: kucuk ? URL.createObjectURL(kucuk) : buyuk };
 }
 
-export function gorselAdresi(kimlik) {
+function gorselAdresi(kimlik) {
   if (!adresler.has(kimlik)) {
     const soz = gorselGetir(kimlik).then((g) => g && adresle(g));
     soz.catch(() => adresler.delete(kimlik));
