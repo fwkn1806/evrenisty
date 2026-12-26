@@ -12,8 +12,8 @@
 </head>
 <body>
   <header class="ust">
-    <a class="marka" href="#/">evrenisty</a>
-    <p class="uyari">Deneme sürümü: dünyalar henüz kaydedilmiyor, sayfayı yenilersen silinir.</p>
+    <a class="marka" href="#/"><svg aria-hidden="true" width="37" height="37" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" stroke="currentColor"/><ellipse cx="20" cy="20" rx="20" ry="7" transform="rotate(-36 20 20)" stroke="currentColor"/><path fill="currentColor" d="M20 8Q21 19 29 20Q21 21 20 32Q19 21 11 20Q19 19 20 8"/></svg>evrenisty</a>
+    <p class="uyari">Deneme sürümü · Sayfayı yenilediğinde dünyaların silinir.</p>
   </header>
 
   <main id="ana">
@@ -23,32 +23,32 @@
   <template id="sablon-giris">
     <div class="kurulum">
       <form class="kurulum-form" novalidate>
-        <h1>Yeni bir dünya kur</h1>
+        <h1 tabindex="-1">Yeni bir dünya kur</h1>
 
         <div class="alan">
           <label for="ad">Dünyanın adı</label>
-          <input id="ad" name="ad" class="ad-girdisi" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="ad-hata">
+          <input id="ad" name="ad" class="ad-girdisi" type="text" placeholder="Örn. Kuzey Diyarı" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="ad-hata">
           <p class="hata" id="ad-hata" role="alert"></p>
         </div>
 
         <fieldset class="turler">
-          <legend>Türü</legend>
+          <legend>Dünya türü</legend>
         </fieldset>
 
         <div class="alan">
           <label for="aciklama">Kısaca nasıl bir yer? <span class="soluk">(istersen)</span></label>
-          <textarea id="aciklama" name="aciklama" rows="3" maxlength="500"></textarea>
+          <textarea id="aciklama" name="aciklama" rows="2" maxlength="500"></textarea>
         </div>
 
         <div class="gonder">
-          <button type="submit" class="dugme">Dünyayı kur</button>
+          <button type="submit" class="dugme">Dünyayı kur <span aria-hidden="true">→</span></button>
           <p class="hata kayit-hatasi" role="alert"></p>
         </div>
       </form>
 
       <figure class="gokyuzu">
         <div class="levha"></div>
-        <figcaption>Yazdığın her harf bu gökyüzünde bir yıldız olur.</figcaption>
+        <figcaption>Dünyanın adını yazdıkça takımyıldızın şekillenir.</figcaption>
       </figure>
     </div>
 
@@ -64,7 +64,7 @@
         <p class="dunya-tur"></p>
         <h1 tabindex="-1"></h1>
         <p class="dunya-aciklama"></p>
-        <p class="soluk">Bu dünya henüz boş. Karakter, mekân ve diğer kartlar sonraki parçalarda eklenecek.</p>
+        <p class="soluk">Bu dünya henüz boş. Kartlar sonraki sürümde açılacak.</p>
         <p><a href="#/">Dünyalarına dön</a></p>
       </div>
       <div class="levha"></div>
