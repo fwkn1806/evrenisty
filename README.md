@@ -1,0 +1,2 @@
+# evrenisty
+Evrenini kendin tasarla
