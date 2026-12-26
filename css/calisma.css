@@ -85,7 +85,11 @@ kbd { color: var(--kursun); font: inherit; font-size: 0.75rem; }
 .menu-ac-mobil { display: none; }
 
 .sayfa-yeri { container: sayfa / size; min-height: 0; overflow: hidden auto; scroll-padding-block: 6rem; }
-.sayfa-yeri > * { animation: belir 320ms ease both; }
+/* Sayfa değişirken yumuşak geçişi view transition verir. Geçiş sürerken aynı öğeye
+   ayrıca opacity animasyonu verilirse Chrome sayfayı bazen hiç çizmiyor. */
+@supports not (view-transition-name: none) {
+  .sayfa-yeri > * { animation: belir 320ms ease; }
+}
 @keyframes belir { from { opacity: 0; } }
 
 /* Sağ panel */
