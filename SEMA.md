@@ -4,10 +4,10 @@ Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya 
 
 ## Genel kurallar
 
-- Her `kimlik` benzersiz bir metindir (`crypto.randomUUID()`), sonradan değişmez.
+- Her `kimlik` bir metindir (`crypto.randomUUID()`), aynı dünyanın içinde bir kez geçer ve sonradan değişmez.
 - Kayıtlar birbirine isimle değil **kimlikle** bağlanır. İsim değişince bağ kopmaz.
 - Tarihler ISO 8601 biçiminde ve UTC'dir: `2026-12-26T15:00:00.000Z`.
-- Boş alan silinmez: metin için `""`, liste için `[]`, güç bilgisi için `null` yazılır.
+- Boş alan silinmez: metin için `""`, liste için `[]`, seçilmemiş değer için `null` yazılır.
 
 ## Dünya
 
@@ -20,6 +20,7 @@ Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya 
   "aciklama": "",
   "olusturma": "2026-12-26T15:00:00.000Z",
   "guncelleme": "2026-12-26T15:00:00.000Z",
+  "sonYedek": null,
   "kartlar": [],
   "baglar": [],
   "gucSistemleri": []
@@ -29,6 +30,7 @@ Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya 
 - `tur`: `fantastik`, `modern`, `murim` ya da `bos`
 - `ad`: 1-60 karakter
 - `aciklama`: en fazla 500 karakter
+- `sonYedek`: En son indirilen kopyanın `guncelleme` değeri, hiç indirilmediyse `null`. `guncelleme` bundan yeniyse site yedek almayı hatırlatır. `sonYedek`'i yazmak `guncelleme`'yi değiştirmez.
 
 ## Kart
 
@@ -40,15 +42,18 @@ Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya 
   "takmaAdlar": ["Demirci"],
   "metin": "",
   "eslesmeler": { "demirci": "kart-kimliği" },
-  "guc": null
+  "gucler": []
 }
 ```
 
 - `tur`: `karakter`, `mekan`, `grup`, `esya` ya da `teknik`
+- `metin`: Düz yazı, biçimlendirme yok. Satır sonları korunur.
 - `takmaAdlar`: Kartın linke dönüşecek diğer adları
 - `eslesmeler`: Bu kartın metninde geçen bir ad birden çok karta uyuyorsa kullanıcının seçimi. Anahtar, `toLocaleLowerCase("tr")` ile küçültülmüş addır.
 
 ### Kartın güç bilgisi
+
+`gucler`, kartın kullandığı her güç sistemi için bir kayıt tutar. Böylece bir karakterin mana ve qi'si ayrı aşamalarla ilerleyebilir. Aynı sistem bir kartta en fazla bir kez bulunur.
 
 ```json
 {
@@ -59,7 +64,9 @@ Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya 
 }
 ```
 
-`asama` boş bırakılabilir (`null`).
+- `asama` boş bırakılabilir (`null`).
+- Stat değeri sonlu bir sayıdır ve `enAz ≤ değer ≤ enCok` olur.
+- Enerji değeri sonlu bir sayıdır ve negatif olamaz.
 
 ## Bağ
 
@@ -83,7 +90,7 @@ Metinden çıkan otomatik linkler kaydedilmez, her seferinde metinden hesaplanı
 }
 ```
 
-Üç liste de boş olabilir. Aşamaların sırası listedeki sıradır.
+Üç liste de boş olabilir. Her statta `enAz < enCok` olur. Aşamaların sırası listedeki sıradır.
 
 ## Otomatik link kuralları
 
@@ -96,7 +103,7 @@ Metinden çıkan otomatik linkler kaydedilmez, her seferinde metinden hesaplanı
 ## Silme kuralları
 
 - Kart silinince ona giden ve ondan çıkan `baglar` ile diğer kartların ona işaret eden `eslesmeler` kayıtları da silinir.
-- Güç sistemi silinince onu kullanan kartların `guc` alanı `null` olur.
+- Güç sistemi silinince kartların `gucler` listesindeki kaydı da silinir.
 - Aşama, stat ya da enerji silinince kartlardaki karşılığı da silinir (`asama` için `null`).
 
 ## Dosya biçimi
@@ -106,6 +113,8 @@ Metinden çıkan otomatik linkler kaydedilmez, her seferinde metinden hesaplanı
 ```
 
 - Dosya tamamen doğrulanmadan hiçbir şey kaydedilmez.
-- `surum` sitenin bildiğinden büyükse dosya reddedilir ve nedeni söylenir.
-- Yüklenen dünya yeni bir `kimlik` alır, böylece var olan bir dünyanın üstüne yazılmaz.
+- Bu sürümde dosyanın ve dünyanın `surum` değeri 1 olmalıdır, değilse dosya reddedilir ve nedeni söylenir.
+- Tekrarlanan bir kimlik ya da var olmayan bir kayda giden bağlantı (`baglar`, `eslesmeler`, `gucler`) varsa dosya reddedilir.
+- Yalnızca dünyanın `kimlik` değeri yenilenir, içerideki kimlikler aynı kalır. Böylece var olan bir dünyanın üstüne yazılmaz.
+- Yüklenen dünyanın `sonYedek` değeri kendi `guncelleme` değerine eşitlenir, çünkü dosyası zaten kullanıcıdadır.
 - Bilinmeyen alanlar atılır.

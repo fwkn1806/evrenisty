@@ -74,21 +74,36 @@ async function girisEkrani() {
     levha.dataset.tur = form.elements.tur.value;
   });
 
+  const dugme = form.querySelector(".dugme");
+  const kayitHatasi = parca.querySelector(".kayit-hatasi");
+  let kaydediliyor = false;
+
   form.addEventListener("submit", async (olay) => {
     olay.preventDefault();
+    if (kaydediliyor) return;
+    kayitHatasi.textContent = "";
     if (!adiDuzelt(form.elements.ad.value)) {
       hata.textContent = "Dünyana bir ad yaz.";
       form.elements.ad.setAttribute("aria-invalid", "true");
       form.elements.ad.focus();
       return;
     }
-    const dunya = yeniDunya({
-      ad: form.elements.ad.value,
-      tur: form.elements.tur.value,
-      aciklama: form.elements.aciklama.value,
-    });
-    await dunyaKaydet(dunya);
-    location.hash = `#/dunya/${dunya.kimlik}`;
+    kaydediliyor = true;
+    dugme.setAttribute("aria-disabled", "true");
+    try {
+      const dunya = yeniDunya({
+        ad: form.elements.ad.value,
+        tur: form.elements.tur.value,
+        aciklama: form.elements.aciklama.value,
+      });
+      await dunyaKaydet(dunya);
+      location.hash = `#/dunya/${dunya.kimlik}`;
+    } catch (sorun) {
+      console.error(sorun);
+      kayitHatasi.textContent = "Dünya kaydedilemedi. Yazdıkların duruyor, yeniden deneyebilirsin.";
+      kaydediliyor = false;
+      dugme.removeAttribute("aria-disabled");
+    }
   });
 
   ciz();
@@ -96,15 +111,13 @@ async function girisEkrani() {
     parca.querySelector(".dunyalar").hidden = false;
     parca.querySelector(".dunya-listesi").append(...dunyalar.map(dunyaSatiri));
   }
-  document.title = "evrenisty";
-  return parca;
+  return { parca, baslik: "evrenisty" };
 }
 
 async function dunyaEkrani(kimlik) {
   const dunya = await dunyaGetir(kimlik);
   if (!dunya) {
-    document.title = "Bulunamadı - evrenisty";
-    return sablon("yok");
+    return { parca: sablon("yok"), baslik: "Bulunamadı - evrenisty" };
   }
   const parca = sablon("dunya");
   const levha = parca.querySelector(".levha");
@@ -115,8 +128,7 @@ async function dunyaEkrani(kimlik) {
   if (dunya.aciklama) aciklama.textContent = dunya.aciklama;
   else aciklama.remove();
   levha.append(takimyildizCiz(dunya.ad));
-  document.title = `${dunya.ad} - evrenisty`;
-  return parca;
+  return { parca, baslik: `${dunya.ad} - evrenisty` };
 }
 
 let sira = 0;
@@ -125,7 +137,8 @@ async function goster({ ilk = false } = {}) {
   const eslesme = location.hash.match(/^#\/dunya\/([\w-]+)$/);
   const ekran = eslesme ? await dunyaEkrani(eslesme[1]) : await girisEkrani();
   if (benim !== sira) return; // bu arada başka bir ekrana geçildi
-  ana.replaceChildren(ekran);
+  document.title = ekran.baslik;
+  ana.replaceChildren(ekran.parca);
   if (!ilk) {
     window.scrollTo(0, 0);
     ana.querySelector("h1[tabindex]")?.focus();

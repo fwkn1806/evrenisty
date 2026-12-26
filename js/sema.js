@@ -31,6 +31,7 @@ export function yeniDunya({ ad, tur, aciklama = "" }) {
     aciklama: String(aciklama).trim().slice(0, ACIKLAMA_SINIRI),
     olusturma: simdi,
     guncelleme: simdi,
+    sonYedek: null,
     kartlar: [],
     baglar: [],
     gucSistemleri: [],

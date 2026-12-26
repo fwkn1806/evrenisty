@@ -114,6 +114,8 @@ textarea { padding: 0.7rem 0.85rem; background: var(--derin); resize: vertical; 
   cursor: pointer;
 }
 .dugme:hover { background: #fff; }
+.dugme[aria-disabled] { opacity: 0.6; cursor: default; }
+.gonder { display: grid; gap: 0.75rem; }
 
 /* Gökyüzü */
 .gokyuzu { display: grid; gap: 1rem; }
