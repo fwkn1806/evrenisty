@@ -108,9 +108,9 @@ export function panelKur(baglam, { kapat }) {
           class: "satir-sil",
           onclick: () => dene(oturum.degistir((d) => kartDegistir(d, k.kimlik, (x) => ({ ozellikler: x.ozellikler.filter((y) => y.kimlik !== o.kimlik) })))),
         })))),
-      h("div", { class: "oneriler" },
+      h("div", { class: "oneriler", role: "group", "aria-label": "Özellik ekle" }, ikon("arti"), h("div", {},
         oneriler.map((ad) => h("button", { type: "button", onclick: () => ekle(ad) }, ad)),
-        h("button", { type: "button", dataset: { odak: "ozellik" }, onclick: () => ekle("") }, ikon("arti"), "Başka")));
+        h("button", { type: "button", dataset: { odak: "ozellik" }, onclick: () => ekle("") }, oneriler.length || k.ozellikler.length ? "Başka" : "Özellik ekle"))));
   }
 
   function takmaAdBolumu(k) {

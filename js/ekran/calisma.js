@@ -39,7 +39,10 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     },
     async yeniKart(tur, ad = "") {
       const kart = yeniKart({ tur, ad });
-      if (tur === "mekan") kart.konum = await karadaYer(dunyaAyari(oturum.dunya));
+      if (tur === "mekan") {
+        const dolu = turdekiler(oturum.dunya, "mekan").map((k) => k.konum).filter(Boolean);
+        kart.konum = await karadaYer(dunyaAyari(oturum.dunya), { dolu });
+      }
       try {
         await oturum.degistir((d) => kartEkle(d, kart));
         location.hash = baglam.kartAdresi(kart);
@@ -151,6 +154,14 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     ikonDugme("menu", "Menüyü aç", { class: "menu-ac-mobil", onclick: () => menuDurumu(true) }),
     konum, durum, odakDugmesi, panelDugmesi);
 
+  // Dünyanın adı yalnızca menü daraltılmışken görünür, açıkken menüde zaten yazıyor.
+  const konumDunya = h("a", { class: "konum-dunya", href: kok });
+  function konumYaz(kart) {
+    konumDunya.textContent = oturum.dunya.ad;
+    konum.replaceChildren(...(alt.length ? [konumDunya] : []),
+      ...(kart ? [h("a", { href: baglam.turAdresi(kart.tur) }, KART_TURLERI[kart.tur].cogul)] : []));
+  }
+
   let durumSaati = 0;
   let sonHata = null;
   function durumYaz() {
@@ -201,13 +212,14 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     dugme.title = acik ? "" : `Menüyü genişlet (${kisayol("B")})`;
   }
 
-  function panelDurumu(acik = !govde.classList.contains("panel-acik")) {
+  // kendiliginden: panel sayfa değiştiği için açılıp kapanıyor, kullanıcının tercihi sayılmaz.
+  function panelDurumu(acik = !govde.classList.contains("panel-acik"), kendiliginden = false) {
     if (acik && !panel.varMi()) return;
     if (govde.classList.contains("panel-acik") === acik) return;
     if (!acik && panel.oge.contains(document.activeElement)) panelDugmesi.focus();
     govde.classList.toggle("panel-acik", acik);
     panelDugmesi.setAttribute("aria-expanded", String(acik));
-    if (!dar.matches) hatirla("panel", acik);
+    if (!dar.matches && !kendiliginden) hatirla("panel", acik);
   }
 
   const sayac = govde.querySelector(".odak-sayac");
@@ -248,12 +260,11 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     sayfaYeri.replaceChildren(sayfa.oge);
     sayfaYeri.scrollTop = 0;
     const kart = alt[0] === "kart" ? kartBul(oturum.dunya, alt[1]) : null;
-    konum.replaceChildren(...(kart ? [h("a", { href: baglam.turAdresi(kart.tur) }, KART_TURLERI[kart.tur].cogul)] : []));
+    konumYaz(kart);
     odakDugmesi.hidden = !sayfa.odaklan;
     panel.goster(kart ? { kart: kart.kimlik } : alt.length ? null : { dunya: true });
     panelDugmesi.hidden = !panel.varMi();
-    if (!panel.varMi() || dar.matches) panelDurumu(false);
-    else if (hatirlanan("panel", false)) panelDurumu(true);
+    panelDurumu(panel.varMi() && !dar.matches && hatirlanan("panel", false), true);
     govde.classList.remove("menu-ustte");
     menuyuIsaretle();
   }
@@ -295,6 +306,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     } else {
       govde.style.setProperty("--pigment", pigment(dunya.renk)["--pigment"]);
       if (olay.tur !== "kayit" || !sayfaYeri.contains(document.activeElement)) menuCiz();
+      konumDunya.textContent = dunya.ad;
     }
     sayfa?.tazele?.(olay);
     panel.tazele(olay);

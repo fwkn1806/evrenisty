@@ -27,7 +27,7 @@ export function listeSayfasi(baglam, tur) {
   const yeniYazisi = `Yeni ${bilgi.ad.toLocaleLowerCase("tr")}`;
   const oge = h("div", { class: "liste-sayfasi" },
     h("header", { class: "liste-bas" }, h("h1", {}, bilgi.cogul, sayi),
-      h("button", { type: "button", class: "dugme sade", onclick: () => baglam.yeniKart(tur) }, ikon("arti"), yeniYazisi)),
+      h("button", { type: "button", class: "dugme sade", title: yeniYazisi, "aria-label": yeniYazisi, onclick: () => baglam.yeniKart(tur) }, ikon("arti"), h("span", {}, yeniYazisi))),
     liste);
 
   let imza = null;

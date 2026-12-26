@@ -54,8 +54,9 @@ export function muhur(kimlik) {
   }
 
   // Gövde: dönerek tekrarlanan tek bir motif
-  // Altı köşeli yıldız gerçek bir dinin simgesi, o yüzden altılıda yıldız yok.
-  const govde = sec("yaprak", "isin", "yay", n === 6 ? "yaprak" : "yildiz", "hilal");
+  // Üç, beş ve altı köşeli yıldızlar gerçek simgeleri andırıyor; yıldız yalnızca
+  // dörtlü ve sekizli mühürlerde çıkar.
+  const govde = sec("yaprak", "isin", "yay", n % 4 ? "yaprak" : "yildiz", "hilal");
   const b = ic * (0.84 + 0.12 * r());
   const a = b * (0.34 + 0.14 * r());
   if (govde === "yaprak") {

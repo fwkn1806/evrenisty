@@ -45,6 +45,8 @@ kbd { color: var(--kursun); font: inherit; font-size: 0.75rem; }
 .menu > .menu-govde { flex: 1; min-height: 0; margin-top: 0.75rem; padding-bottom: 2rem; overflow: hidden auto; }
 .menu-bolum { margin-bottom: 0.35rem; }
 .menu-baslik { position: relative; display: flex; align-items: center; }
+.menu-baslik .menu-satir { flex: 1; min-width: 0; padding-right: 0; }
+.menu-baslik .menu-satir span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-baslik .ikon-dugme { width: 1.75rem; height: 1.75rem; opacity: 0; }
 .menu-baslik .ikon-dugme:last-child { margin-right: 0.75rem; }
 .menu-baslik .ikon-dugme .ikon { width: 1rem; height: 1rem; }
@@ -72,7 +74,10 @@ kbd { color: var(--kursun); font: inherit; font-size: 0.75rem; }
 /* Üst şerit */
 .orta { display: grid; grid-template-rows: var(--serit) minmax(0, 1fr); min-width: 0; }
 .serit { display: flex; align-items: center; gap: 0.25rem; padding-inline: 1.5rem 0.75rem; border-bottom: 1px solid var(--cizgi); }
-.konum a { color: var(--kul); transition: color 160ms; }
+.konum { display: flex; min-width: 0; white-space: nowrap; }
+.konum a { overflow: hidden; color: var(--kul); text-overflow: ellipsis; transition: color 160ms; }
+.konum-dunya:not(:last-child)::after { content: "/"; margin-inline: 0.6rem; color: var(--cizgi-guclu); }
+.calisma.menu-acik .konum-dunya { display: none; }
 .konum a:hover { color: var(--kemik); }
 .durum { display: flex; align-items: center; gap: 0.75rem; margin-inline: auto 0.75rem; color: var(--kursun); font-size: 0.8125rem; transition: opacity 160ms; }
 .durum.soluyor { opacity: 0; transition-duration: 900ms; }
@@ -117,10 +122,12 @@ kbd { color: var(--kursun); font: inherit; font-size: 0.75rem; }
 .satir-sil .ikon { width: 0.8125rem; height: 0.8125rem; }
 li:hover > .satir-sil, li:focus-within > .satir-sil { opacity: 1; }
 .ozellikler .satir-sil { margin-top: 0.4rem; }
-.oneriler { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin-top: 0.85rem; }
-.oneriler button { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0; border: 0; background: none; color: var(--kursun); transition: color 160ms; }
+.ozellikler:not(:empty) + .oneriler { margin-top: 0.85rem; }
+.oneriler { display: flex; gap: 0.65rem; color: var(--kursun); }
+.oneriler .ikon { width: 0.9375rem; height: 0.9375rem; margin-top: 0.4rem; }
+.oneriler div { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.oneriler button { padding: 0.25rem 0; border: 0; background: none; color: var(--kul); transition: color 160ms; }
 .oneriler button:hover { color: var(--kemik); }
-.oneriler .ikon { width: 0.8125rem; height: 0.8125rem; }
 
 .panel-baglar li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 0.5rem; border-bottom: 1px solid var(--cizgi); }
 .panel-baglar li:focus-within { border-bottom-color: var(--pigment); }
@@ -175,7 +182,7 @@ li:hover > .satir-sil, li:focus-within > .satir-sil { opacity: 1; }
 
 @media (max-width: 62rem) {
   .calisma, .calisma.menu-acik, .calisma.panel-acik { grid-template-columns: minmax(0, 1fr); }
-  .menu { position: fixed; z-index: 30; inset: 0 auto 0 0; width: min(var(--menu-eni), 88vw); visibility: hidden; transform: translateX(-100%); transition: transform 300ms var(--yay), visibility 0s 300ms; }
+  .menu { position: fixed; z-index: 30; inset: 0 auto 0 0; width: min(20rem, 88vw); visibility: hidden; transform: translateX(-100%); transition: transform 300ms var(--yay), visibility 0s 300ms; }
   .menu > *, .menu > .menu-satir { width: 100%; }
   .menu-ustte .menu { visibility: visible; transform: none; transition-delay: 0s; }
   .calisma:not(.menu-acik) .menu :is(.menu-satir > span, .menu-satir > small, .menu-dunya, .menu-baslik .ikon-dugme) { opacity: 1; pointer-events: auto; }
@@ -183,6 +190,7 @@ li:hover > .satir-sil, li:focus-within > .satir-sil { opacity: 1; }
   .calisma:not(.menu-acik) .menu-baslik .ikon-dugme { display: inline-grid; }
   .menu-dugmesi, .menu kbd { display: none; }
   .menu-ac-mobil { display: inline-grid; margin-left: -0.75rem; }
+  .calisma.menu-acik .konum-dunya { display: block; }
   .menu-satir { min-height: 2.75rem; }
   .menu-bolum li a { padding-block: 0.55rem; }
   .menu-baslik .ikon-dugme { width: 2.5rem; height: 2.5rem; }

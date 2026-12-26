@@ -105,7 +105,7 @@ export function kartSayfasi(baglam, ilk) {
       liste.replaceChildren(...l.map(({ kart: k, etiket, ters }) => h("li", {}, h("a", { href: baglam.kartAdresi(k) },
         h("span", { class: `bag-gorsel tur-${k.tur}` }, kartGorseli(oturum.dunya, k, { genis: genis ?? 0.4, iz: { kil: 14, kalinlik: 0.16 } })),
         h("span", { class: "bag-ad" }, kartAdi(k)),
-        h("span", { class: "bag-etiket" }, ters && ikon("geri"), etiket || KART_TURLERI[k.tur].ad)))));
+        h("span", { class: "bag-etiket" }, ters ? `Onun gözünden: ${etiket}` : etiket || KART_TURLERI[k.tur].ad)))));
     });
   }
 
@@ -115,7 +115,7 @@ export function kartSayfasi(baglam, ilk) {
   function anaGorsel(sinif, bosken) {
     const oge = h("div", { class: `ana-gorsel ${sinif}` });
     birakmaAlani(oge, koy);
-    return parca(oge, () => [kart().gorsel, tur === "karakter" || tur === "esya" ? basHarf(kart()) : 0, kart().konum], () => {
+    return parca(oge, () => [kart().gorsel, tur === "karakter" || tur === "esya" ? kart().ad && basHarf(kart()) : 0, kart().konum], () => {
       const k = kart();
       oge.classList.toggle("gorselli", Boolean(k.gorsel));
       if (k.gorsel) {
@@ -130,7 +130,7 @@ export function kartSayfasi(baglam, ilk) {
 
   const DUZENLER = {
     karakter: () => h("article", { class: "kayit kisi" },
-      anaGorsel("portre", (k) => h("span", { class: "dev-harf", "aria-hidden": "true" }, basHarf(k))),
+      anaGorsel("portre", (k) => h("span", { class: "dev-harf", "aria-hidden": "true" }, k.ad && basHarf(k))),
       h("div", { class: "yazi" }, baslik, ozet, olgular("cetvel"), metin, baglar())),
 
     mekan: () => h("article", { class: "kayit yer" },
@@ -148,9 +148,8 @@ export function kartSayfasi(baglam, ilk) {
 
     esya: () => h("article", { class: "kayit nesne" },
       h("div", { class: "vitrin" },
-        anaGorsel("nesne-gorsel", (k) => h("span", { class: "dev-harf", "aria-hidden": "true" }, basHarf(k))),
-        olgular("cagri"),
-        h("span", { class: "olcek-cubugu", "aria-hidden": "true" })),
+        anaGorsel("nesne-gorsel", (k) => h("span", { class: "dev-harf", "aria-hidden": "true" }, k.ad && basHarf(k))),
+        olgular("cagri")),
       h("div", { class: "yazi" }, baslik, ozet, metin, baglar())),
 
     teknik: () => {

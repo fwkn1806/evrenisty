@@ -3,7 +3,7 @@
 //   araziCiz(tuval, ayar)       Tek kare çizer. Bitince true, çizemezse false verir.
 //   canliArazi(tuval, ayar)     Işığı imleci izleyen, ayar değişince yumuşakça
 //                               başka araziye dönüşen harita.
-//   karadaYer(ayar, sans)       Haritada suya denk gelmeyen bir nokta seçer.
+//   karadaYer(ayar, { dolu })   Haritada suya denk gelmeyen, dolu yerlerden uzak bir nokta.
 //
 // ayar: { tohum, tur, renk, olcek, merkez: { x, y } }
 //   olcek   Tuvalin yüksekliğine sığan arazi miktarı. Küçüldükçe yakınlaşır.
@@ -15,7 +15,13 @@
 import { RENKLER } from "../sema.js";
 import { ACIKLIK, BIRLESTIR, GOLGE, KOSE, yukseklikKodu } from "./arazi-golgelendirici.js";
 
-export const HARITA_ENI = 3; // Bir dünyanın haritası bu kadar arazi birimi genişliğindedir.
+// Mekânların durduğu alan, arazi biriminde. Ekran ne kadar enli ya da uzun olursa
+// olsun bu alanın tamamı görünür, artan yerde arazi devam eder.
+export const HARITA_ENI = 3;
+export const HARITA_BOYU = 1.35;
+
+// Haritanın gösterildiği kutuda bir piksele düşen arazi miktarı
+export const haritaBirimi = (en, boy) => Math.max(HARITA_ENI / en, HARITA_BOYU / boy);
 
 const ORTA = { x: 3.1, y: 1.7 };
 const ISIK = [-0.62, 0.62, 0.62]; // Kuzeybatı: haritacıların alışılmış ışığı
@@ -375,8 +381,8 @@ export function canliArazi(tuval, ilkAyar) {
 }
 
 // Haritada kara olan noktalardan birini seçer: { x, y }, haritanın ortasına göre.
-// sans: 0-1 arası sayı veren işlev.
-export async function karadaYer(ayar, sans = Math.random) {
+// dolu: başka mekânların yerleri. sans: 0-1 arası sayı veren işlev.
+export async function karadaYer(ayar, { dolu = [], sans = Math.random } = {}) {
   const [en, boy] = [120, 54];
   const nokta = (i, j) => ({ x: (i / en - 0.5) * HARITA_ENI, y: ((j / boy - 0.5) * HARITA_ENI * boy) / en });
   const rastgele = () => nokta((0.1 + 0.8 * sans()) * en, (0.36 + 0.5 * sans()) * boy);
@@ -397,7 +403,16 @@ export async function karadaYer(ayar, sans = Math.random) {
       }
     }
     if (!kara.length) return rastgele();
-    return nokta(...kara[Math.floor(sans() * kara.length)]);
+    // Birkaç aday arasından ötekilere en uzak olanı seç. Adlar yana doğru yazıldığı
+    // için alt alta uzaklık yan yana uzaklıktan daha değerli.
+    const aday = () => nokta(...kara[Math.floor(sans() * kara.length)]);
+    const acik = (n) => Math.min(...dolu.map((d) => Math.hypot((n.x - d.x) * 0.45, (n.y - d.y) * 1.4)));
+    let sonuc = aday();
+    for (let i = 0; dolu.length && i < 14; i++) {
+      const n = aday();
+      if (acik(n) > acik(sonuc)) sonuc = n;
+    }
+    return sonuc;
   } catch {
     return rastgele();
   }
