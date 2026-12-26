@@ -2,6 +2,8 @@
 // Aynı ada kurulan iki depo, aynı siteyi açmış iki sekme gibi davranır.
 
 import { depoKur } from "../js/depo.js";
+import { kartEkle } from "../js/islem.js";
+import { yeniKart } from "../js/sema.js";
 import { ornekDunya, ortakTestler } from "./depo-ortak.js";
 import { dogru, esit, hataBekle } from "./yardimci.js";
 
@@ -28,9 +30,10 @@ const testler = {
     await birinci.dunyaEkle(dunya);
     // İki sekme de dünyayı aynı halde açtı.
     await Promise.all([birinci.dunyaGetir(dunya.kimlik), ikinci.dunyaGetir(dunya.kimlik)]);
-    await Promise.all(Array.from({ length: 20 }, (_, i) => (
-      (i % 2 ? birinci : ikinci).dunyaDegistir(dunya.kimlik, (d) => ({ ...d, kartlar: [...d.kartlar, i] }))
-    )));
+    await Promise.all(Array.from({ length: 20 }, (_, i) => {
+      const kart = yeniKart({ tur: "esya", ad: `Eşya ${i}` });
+      return (i % 2 ? birinci : ikinci).dunyaDegistir(dunya.kimlik, (d) => kartEkle(d, kart));
+    }));
     esit((await birinci.dunyaGetir(dunya.kimlik)).kartlar.length, 20);
   },
 
@@ -47,15 +50,26 @@ const testler = {
   "saklanamayan veri eski kaydı bozmuyor": async (depo) => {
     const dunya = ornekDunya();
     await depo.dunyaEkle(dunya);
-    await hataBekle(depo.dunyaDegistir(dunya.kimlik, (d) => ({ ...d, kartlar: [() => {}] })), "BEKLENMEYEN");
+    await hataBekle(depo.dunyaDegistir(dunya.kimlik, (d) => ({ ...d, aciklama: () => {} })), "BEKLENMEYEN");
     esit(await depo.dunyaGetir(dunya.kimlik), dunya);
   },
 
   "sitenin yeni sürümü açılınca eski sekme yol veriyor": async (depo, ad) => {
     await depo.dunyaEkle(ornekDunya());
-    const yeniSurum = await sozVer(indexedDB.open(ad, 2));
+    const yeniSurum = await sozVer(indexedDB.open(ad, 99));
     await hataBekle(depo.dunyalariListele(), "ESKI");
     yeniSurum.close();
+  },
+
+  "görselsiz ilk sürümdeki veritabanı açılıyor, dünyalar yerinde": async (_, ad) => {
+    const dunya = ornekDunya();
+    const istek = indexedDB.open(ad, 1);
+    istek.onupgradeneeded = () => istek.result.createObjectStore("dunyalar", { keyPath: "kimlik" }).add(dunya);
+    (await sozVer(istek)).close();
+    const depo = depoKur(ad);
+    esit(await depo.dunyaGetir(dunya.kimlik), dunya);
+    await depo.dunyaDegistir(dunya.kimlik, (d) => d, [{ kimlik: "g", blob: new Blob(["x"]), en: 1, boy: 1 }]);
+    esit((await depo.gorselGetir("g")).dunya, dunya.kimlik);
   },
 
   "açılış bir kez başarısız olursa sonraki deneme çalışıyor": async (_, ad) => {
@@ -75,7 +89,7 @@ const testler = {
 
   "büyük dünya (2000 kart, 10 MB) kaydedilip açılıyor": async (depo) => {
     const dunya = ornekDunya();
-    dunya.kartlar = Array.from({ length: 2000 }, (_, i) => ({ kimlik: String(i), metin: "ğüşıöç ".repeat(750) }));
+    dunya.kartlar = Array.from({ length: 2000 }, () => ({ ...yeniKart({ tur: "mekan", ad: "Yer" }), metin: "ğüşıöç ".repeat(750) }));
     await depo.dunyaEkle(dunya);
     const basla = performance.now();
     await depo.dunyaDegistir(dunya.kimlik, (d) => ({ ...d, aciklama: "büyük" }));

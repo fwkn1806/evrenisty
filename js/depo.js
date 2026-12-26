@@ -5,9 +5,12 @@
 //   dunyaEkle(dunya)              Yeni kurulan dünyayı kaydeder.
 //   dunyaGetir(kimlik)            Dünyayı verir, yoksa null.
 //   dunyalariListele()            Bütün dünyaları verir, en yeni başta.
-//   dunyaDegistir(kimlik, islev)  Var olan dünyayı değiştirip kaydeder,
-//                                 kaydedilen halini verir.
-//   dunyaSil(kimlik)              Dünyayı kalıcı olarak siler.
+//   dunyaDegistir(kimlik, islev, gorseller)
+//                                 Var olan dünyayı değiştirip kaydeder, kaydedilen
+//                                 halini verir. gorseller: aynı anda eklenecekler.
+//   dunyaSil(kimlik)              Dünyayı görselleriyle birlikte kalıcı olarak siler.
+//   gorselGetir(kimlik)           { kimlik, dunya, blob, en, boy } ya da null.
+//   gorselleriTemizle(kimlik)     Dünyada artık kullanılmayan görselleri siler.
 //   kayitKalici()                 false ise tarayıcı kayda izin vermiyordur:
 //                                 site çalışır ama dünyalar sayfa kapanınca gider.
 //   kaliciSaklamaIste()           Tarayıcıdan bu sitenin verisini yer açmak için
@@ -25,11 +28,14 @@
 // İşlev async olamaz, dünyanın yeni halini doğrudan döndürmelidir.
 
 import { EvrenHatasi } from "./hata.js";
+import { kullanilanGorseller } from "./islem.js";
+import { tamamla } from "./sema.js";
 
 // github.io'da aynı hesabın bütün projeleri tek adres sayılır, ad onlarla karışmamalı.
 const VERITABANI = "evrenisty";
-const VERITABANI_SURUMU = 1;
-const MAGAZA = "dunyalar";
+const VERITABANI_SURUMU = 2; // 1: yalnızca dünyalar, 2: görseller eklendi
+const DUNYALAR = "dunyalar";
+const GORSELLER = "gorseller";
 
 const MESAJLAR = {
   DOLU: "Tarayıcıda yer kalmadı. Kullanmadığın bir dünyayı sil ya da diskinde yer aç, sonra yeniden dene.",
@@ -58,25 +64,39 @@ const bekle = (istek) => new Promise((tamam, ret) => {
   istek.onerror = () => ret(istek.error);
 });
 
-const tarayiciMagazasi = (magaza) => ({
-  getir: (kimlik) => bekle(magaza.get(kimlik)),
-  hepsi: () => bekle(magaza.getAll()),
-  ekle: (dunya) => bekle(magaza.add(dunya)),
-  yaz: (dunya) => bekle(magaza.put(dunya)),
-  sil: (kimlik) => bekle(magaza.delete(kimlik)),
-});
+// İki arka uç da aynı küçük arayüzü verir, geri kalan kod hangisi olduğunu bilmez.
+const tarayiciMagazasi = (islem) => {
+  const dunyalar = islem.objectStore(DUNYALAR);
+  const gorseller = islem.objectStore(GORSELLER);
+  return {
+    getir: (kimlik) => bekle(dunyalar.get(kimlik)),
+    hepsi: () => bekle(dunyalar.getAll()),
+    ekle: (dunya) => bekle(dunyalar.add(dunya)),
+    yaz: (dunya) => bekle(dunyalar.put(dunya)),
+    sil: (kimlik) => bekle(dunyalar.delete(kimlik)),
+    gorselGetir: (kimlik) => bekle(gorseller.get(kimlik)),
+    gorselYaz: (gorsel) => bekle(gorseller.put(gorsel)),
+    gorselSil: (kimlik) => bekle(gorseller.delete(kimlik)),
+    gorselKimlikleri: (dunya) => bekle(gorseller.index("dunya").getAllKeys(dunya)),
+  };
+};
 
 function bellekMagazasi() {
-  const kayitlar = new Map();
+  const dunyalar = new Map();
+  const gorseller = new Map();
   return {
-    getir: async (kimlik) => structuredClone(kayitlar.get(kimlik)),
-    hepsi: async () => structuredClone([...kayitlar.values()]),
+    getir: async (kimlik) => structuredClone(dunyalar.get(kimlik)),
+    hepsi: async () => structuredClone([...dunyalar.values()]),
     ekle: async (dunya) => {
-      if (kayitlar.has(dunya.kimlik)) throw hata("BEKLENMEYEN");
-      kayitlar.set(dunya.kimlik, structuredClone(dunya));
+      if (dunyalar.has(dunya.kimlik)) throw hata("BEKLENMEYEN");
+      dunyalar.set(dunya.kimlik, structuredClone(dunya));
     },
-    yaz: async (dunya) => void kayitlar.set(dunya.kimlik, structuredClone(dunya)),
-    sil: async (kimlik) => void kayitlar.delete(kimlik),
+    yaz: async (dunya) => void dunyalar.set(dunya.kimlik, structuredClone(dunya)),
+    sil: async (kimlik) => void dunyalar.delete(kimlik),
+    gorselGetir: async (kimlik) => gorseller.get(kimlik),
+    gorselYaz: async (gorsel) => void gorseller.set(gorsel.kimlik, { ...gorsel }),
+    gorselSil: async (kimlik) => void gorseller.delete(kimlik),
+    gorselKimlikleri: async (dunya) => [...gorseller.values()].filter((g) => g.dunya === dunya).map((g) => g.kimlik),
   };
 }
 
@@ -100,7 +120,12 @@ export function depoKur(ad, veritabani = tarayicininVeritabani()) {
   function baglan() {
     baglanti ??= new Promise((tamam, ret) => {
       const istek = veritabani.open(ad, VERITABANI_SURUMU);
-      istek.onupgradeneeded = () => istek.result.createObjectStore(MAGAZA, { keyPath: "kimlik" });
+      istek.onupgradeneeded = () => {
+        const { result: vt } = istek;
+        const eksik = (magaza) => !vt.objectStoreNames.contains(magaza);
+        if (eksik(DUNYALAR)) vt.createObjectStore(DUNYALAR, { keyPath: "kimlik" });
+        if (eksik(GORSELLER)) vt.createObjectStore(GORSELLER, { keyPath: "kimlik" }).createIndex("dunya", "dunya");
+      };
       istek.onerror = () => ret(istek.error);
       istek.onsuccess = () => {
         const vt = istek.result;
@@ -147,13 +172,13 @@ export function depoKur(ad, veritabani = tarayicininVeritabani()) {
 
     let islem;
     try {
-      islem = vt.transaction(MAGAZA, kip);
+      islem = vt.transaction([DUNYALAR, GORSELLER], kip);
       const bitti = new Promise((tamam, ret) => {
         islem.oncomplete = () => tamam();
         islem.onabort = () => ret(islem.error ?? new DOMException("İşlem iptal edildi.", "AbortError"));
       });
       bitti.catch(() => {}); // Hata aşağıda ele alınıyor.
-      const sonuc = await is(tarayiciMagazasi(islem.objectStore(MAGAZA)));
+      const sonuc = await is(tarayiciMagazasi(islem));
       await bitti; // Yer kalmadıysa hata ancak burada belli olur.
       return sonuc;
     } catch (neden) {
@@ -171,28 +196,43 @@ export function depoKur(ad, veritabani = tarayicininVeritabani()) {
       await magaza.ekle(dunya);
     }),
 
-    dunyaGetir: (kimlik) => yurut("readonly", async (magaza) => (await magaza.getir(kimlik)) ?? null),
+    dunyaGetir: (kimlik) => yurut("readonly", async (magaza) => {
+      const dunya = await magaza.getir(kimlik);
+      return dunya ? tamamla(dunya) : null;
+    }),
 
     dunyalariListele: () => yurut("readonly", async (magaza) => {
       const dunyalar = await magaza.hepsi();
-      return dunyalar.sort((a, b) => b.olusturma.localeCompare(a.olusturma));
+      return dunyalar.map(tamamla).sort((a, b) => b.olusturma.localeCompare(a.olusturma));
     }),
 
-    dunyaDegistir: (kimlik, islev) => yurut("readwrite", async (magaza) => {
-      const dunya = await magaza.getir(kimlik);
-      if (!dunya) throw hata("YOK");
-      const { guncelleme } = dunya;
-      const yeni = islev(dunya);
+    dunyaDegistir: (kimlik, islev, gorseller = []) => yurut("readwrite", async (magaza) => {
+      const kayitli = await magaza.getir(kimlik);
+      if (!kayitli) throw hata("YOK");
+      const { guncelleme } = kayitli;
+      const yeni = islev(tamamla(kayitli));
       if (yeni?.kimlik !== kimlik) {
         throw new TypeError("dunyaDegistir'e verilen işlev, aynı dünyanın yeni halini doğrudan döndürmeli.");
       }
       const kayit = { ...yeni, guncelleme: sonrakiAn(guncelleme) };
+      for (const gorsel of gorseller) await magaza.gorselYaz({ ...gorsel, dunya: kimlik });
       await magaza.yaz(kayit);
       return kayit;
     }),
 
     dunyaSil: (kimlik) => yurut("readwrite", async (magaza) => {
+      for (const gorsel of await magaza.gorselKimlikleri(kimlik)) await magaza.gorselSil(gorsel);
       await magaza.sil(kimlik);
+    }),
+
+    gorselGetir: (kimlik) => yurut("readonly", async (magaza) => (await magaza.gorselGetir(kimlik)) ?? null),
+
+    gorselleriTemizle: (kimlik) => yurut("readwrite", async (magaza) => {
+      const dunya = await magaza.getir(kimlik);
+      const kullanilan = dunya ? kullanilanGorseller(tamamla(dunya)) : new Set();
+      for (const gorsel of await magaza.gorselKimlikleri(kimlik)) {
+        if (!kullanilan.has(gorsel)) await magaza.gorselSil(gorsel);
+      }
     }),
 
     kayitKalici: async () => (await ac()) !== null,
@@ -205,6 +245,8 @@ export const {
   dunyalariListele,
   dunyaDegistir,
   dunyaSil,
+  gorselGetir,
+  gorselleriTemizle,
   kayitKalici,
 } = depoKur(VERITABANI);
 

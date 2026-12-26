@@ -1,7 +1,8 @@
 // Deponun hem IndexedDB'de hem bellekte aynı davranması gereken yönleri.
 // Her test boş bir depo alır. Node'da depo.test.js, tarayıcıda depo.html çalıştırır.
 
-import { yeniDunya } from "../js/sema.js";
+import { dunyaDuzenle, kartDegistir, kartEkle, kartSil } from "../js/islem.js";
+import { yeniDunya, yeniKart } from "../js/sema.js";
 import { dogru, esit, hataBekle } from "./yardimci.js";
 
 export const ornekDunya = (ad = "Kuzey Diyarı", ustune = {}) => ({ ...yeniDunya({ ad, tur: "murim" }), ...ustune });
@@ -71,12 +72,10 @@ export const ortakTestler = {
   "aynı anda yapılan 25 değişikliğin hiçbiri kaybolmuyor": async (depo) => {
     const dunya = ornekDunya();
     await depo.dunyaEkle(dunya);
-    const sayilar = Array.from({ length: 25 }, (_, i) => i);
-    const sonuclar = await Promise.all(sayilar.map((i) => (
-      depo.dunyaDegistir(dunya.kimlik, (d) => ({ ...d, kartlar: [...d.kartlar, i] }))
-    )));
-    const { kartlar } = await depo.dunyaGetir(dunya.kimlik);
-    esit([...kartlar].sort((a, b) => a - b), sayilar);
+    const kartlar = Array.from({ length: 25 }, (_, i) => yeniKart({ tur: "karakter", ad: `K${i}` }));
+    const sonuclar = await Promise.all(kartlar.map((k) => depo.dunyaDegistir(dunya.kimlik, (d) => kartEkle(d, k))));
+    const son = await depo.dunyaGetir(dunya.kimlik);
+    esit(new Set(son.kartlar.map((k) => k.kimlik)).size, 25);
     esit(new Set(sonuclar.map((d) => d.guncelleme)).size, 25, "İki kayıt aynı tarihi aldı");
   },
 
@@ -113,6 +112,51 @@ export const ortakTestler = {
       throw asil;
     }));
     dogru(gelen === asil);
+  },
+
+  "görsel, onu gösteren kartla birlikte kaydediliyor": async (depo) => {
+    const dunya = ornekDunya();
+    const kart = yeniKart({ tur: "mekan", ad: "Liman" });
+    await depo.dunyaEkle(kartEkle(dunya, kart));
+    const blob = new Blob(["resim"], { type: "image/webp" });
+    await depo.dunyaDegistir(dunya.kimlik, (d) => kartDegistir(d, kart.kimlik, { gorsel: "g1" }), [{ kimlik: "g1", blob, en: 4, boy: 3 }]);
+    const gorsel = await depo.gorselGetir("g1");
+    esit([gorsel.dunya, gorsel.en, gorsel.boy, await gorsel.blob.text()], [dunya.kimlik, 4, 3, "resim"]);
+    esit(await depo.gorselGetir("yok"), null);
+  },
+
+  "değişiklik başarısızsa görsel de kaydedilmiyor": async (depo) => {
+    const dunya = ornekDunya();
+    await depo.dunyaEkle(dunya);
+    const gorsel = { kimlik: "g1", blob: new Blob(["x"]), en: 1, boy: 1 };
+    await hataBekle(depo.dunyaDegistir(dunya.kimlik, (d) => kartDegistir(d, "yok", { gorsel: "g1" }), [gorsel]), "KART_YOK");
+    esit(await depo.gorselGetir("g1"), null);
+  },
+
+  "yalnızca kullanılmayan görseller temizleniyor": async (depo) => {
+    const [bir, iki] = [ornekDunya("Bir"), ornekDunya("İki")];
+    const kart = yeniKart({ tur: "karakter" });
+    await depo.dunyaEkle(kartEkle(bir, kart));
+    await depo.dunyaEkle(iki);
+    const g = (kimlik) => ({ kimlik, blob: new Blob([kimlik]), en: 1, boy: 1 });
+    await depo.dunyaDegistir(bir.kimlik, (d) => dunyaDuzenle(kartDegistir(d, kart.kimlik, { gorsel: "kart" }), { kapak: "kapak" }), [g("kart"), g("kapak"), g("sahipsiz")]);
+    await depo.dunyaDegistir(iki.kimlik, (d) => d, [g("baskasi")]);
+    await depo.gorselleriTemizle(bir.kimlik);
+    const duran = async () => (await Promise.all(["kart", "kapak", "sahipsiz", "baskasi"].map(depo.gorselGetir))).map((x) => x?.kimlik ?? null);
+    esit(await duran(), ["kart", "kapak", null, "baskasi"]);
+    await depo.dunyaDegistir(bir.kimlik, (d) => kartSil(d, kart.kimlik));
+    await depo.gorselleriTemizle(bir.kimlik);
+    esit(await duran(), [null, "kapak", null, "baskasi"]);
+    await depo.dunyaSil(bir.kimlik);
+    esit(await duran(), [null, null, null, "baskasi"]);
+  },
+
+  "eski biçimdeki dünya eksik alanlarıyla açılıyor": async (depo) => {
+    const { renk, arazi, kapak, ...eski } = ornekDunya("Eski");
+    await depo.dunyaEkle(eski);
+    esit((await depo.dunyaGetir(eski.kimlik)).renk, "yesim");
+    esit((await depo.dunyalariListele())[0].kapak, null);
+    esit((await depo.dunyaDegistir(eski.kimlik, (d) => d)).arazi.tohum, arazi.tohum);
   },
 
   "hatadan sonra depo çalışmaya devam ediyor": async (depo) => {
