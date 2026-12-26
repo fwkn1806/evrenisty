@@ -10,7 +10,7 @@ import { DUNYA_TURLERI, KART_TURLERI, RENKLER, SINIR, adiDuzelt } from "../sema.
 import { birakmaAlani, dosyaSec } from "./gorsel-al.js";
 import { ikon } from "./ikon.js";
 import { gorselOgesi } from "./kapak-gorseli.js";
-import { h, hataBildir, ikonDugme, neZaman, onayIste, yaziAlani } from "./ortak.js";
+import { bildir, h, hataBildir, ikonDugme, neZaman, onayIste, yaziAlani } from "./ortak.js";
 
 const bolum = (ad, ...icerik) => h("section", { class: "panel-bolum", dataset: { bolum: ad.anahtar } }, h("h3", {}, ad.yazi), icerik);
 
@@ -28,12 +28,22 @@ export function panelKur(baglam, { kapat }) {
   const kart = () => kartBul(oturum.dunya, konu.kart);
   const dene = (soz) => soz.catch(hataBildir);
 
+  // Kaldırılan her şey bir süre geri alınabilir. geri: eski hali yerine koyan işlev.
+  const kaldir = (mesaj, islev, geri) => dene(oturum.degistir(islev).then(() => {
+    bildir(mesaj, { eylem: "Geri al", islev: () => dene(oturum.degistir(geri)) });
+  }));
+  const araya = (liste, sira, oge) => [...liste.slice(0, sira), oge, ...liste.slice(sira)];
+
   /* Görsel: hem kart hem dünya kapağı için */
 
   function gorselBolumu() {
     const k = konu.dunya ? null : kart();
     const kimlik = k ? k.gorsel : oturum.dunya.kapak;
-    const kaldir = () => dene(oturum.degistir((d) => (k ? kartDegistir(d, k.kimlik, { gorsel: null }) : dunyaDuzenle(d, { kapak: null }))));
+    const gorseliKaldir = () => {
+      if (!k) return kaldir("Kapak görseli kaldırıldı.", (d) => dunyaDuzenle(d, { kapak: null }), (d) => dunyaDuzenle(d, { kapak: kimlik }));
+      const { odak } = kart();
+      return kaldir("Görsel kaldırıldı.", (d) => kartDegistir(d, k.kimlik, { gorsel: null }), (d) => kartDegistir(d, k.kimlik, { gorsel: kimlik, odak }));
+    };
     const koy = (dosya) => baglam.gorselKoy(k?.kimlik ?? null, dosya);
     const sec = () => dosyaSec().then(koy);
     let alan;
@@ -83,7 +93,7 @@ export function panelKur(baglam, { kapat }) {
     return bolum({ anahtar: "gorsel", yazi: konu.dunya ? "Kapak görseli" : "Görsel" }, alan,
       kimlik && h("div", { class: "panel-eylemler" },
         h("button", { type: "button", class: "yazi-dugme", onclick: sec }, "Değiştir"),
-        h("button", { type: "button", class: "yazi-dugme", onclick: kaldir }, "Kaldır")));
+        h("button", { type: "button", class: "yazi-dugme", onclick: gorseliKaldir }, "Kaldır")));
   }
 
   /* Kart */
@@ -106,7 +116,14 @@ export function panelKur(baglam, { kapat }) {
         yaziAlani({ value: o.deger, placeholder: "Boş", "aria-label": o.ad || "Değer", maxlength: SINIR.ozellikDegeri, dataset: { odak: `ozellik:${o.kimlik}` }, onyaz: (deger) => yaz(o.kimlik, { deger }) }),
         ikonDugme("kapat", `${o.ad || "Özelliği"} kaldır`, {
           class: "satir-sil",
-          onclick: () => dene(oturum.degistir((d) => kartDegistir(d, k.kimlik, (x) => ({ ozellikler: x.ozellikler.filter((y) => y.kimlik !== o.kimlik) })))),
+          onclick: () => {
+            const sira = kart().ozellikler.findIndex((x) => x.kimlik === o.kimlik);
+            const eski = kart().ozellikler[sira];
+            const olmadan = (l) => l.filter((x) => x.kimlik !== o.kimlik);
+            kaldir(`${eski.ad || "Özellik"} kaldırıldı.`,
+              (d) => kartDegistir(d, k.kimlik, (x) => ({ ozellikler: olmadan(x.ozellikler) })),
+              (d) => kartDegistir(d, k.kimlik, (x) => ({ ozellikler: araya(olmadan(x.ozellikler), sira, eski) })));
+          },
         })))),
       h("div", { class: "oneriler", role: "group", "aria-label": "Özellik ekle" }, ikon("arti"), h("div", {},
         oneriler.map((ad) => h("button", { type: "button", onclick: () => ekle(ad) }, ad)),
@@ -114,13 +131,13 @@ export function panelKur(baglam, { kapat }) {
   }
 
   function takmaAdBolumu(k) {
-    const kur = (islev) => dene(oturum.degistir((d) => kartDegistir(d, k.kimlik, (x) => ({ takmaAdlar: islev(x.takmaAdlar) }))));
+    const kur = (islev) => (d) => kartDegistir(d, k.kimlik, (x) => ({ takmaAdlar: islev(x.takmaAdlar) }));
     const girdi = h("input", { class: "yalin", placeholder: "Takma ad ekle", "aria-label": "Takma ad ekle", maxlength: SINIR.takmaAd, dataset: { odak: "takma-ad" } });
     const ekle = async () => {
       const ad = adiDuzelt(girdi.value);
       if (!ad) return;
       girdi.value = "";
-      await kur((l) => [...l, ad]);
+      await dene(oturum.degistir(kur((l) => [...l, ad])));
       git("takma-ad");
     };
     girdi.addEventListener("keydown", (olay) => {
@@ -131,7 +148,10 @@ export function panelKur(baglam, { kapat }) {
     });
     girdi.addEventListener("change", ekle);
     return bolum({ anahtar: "takma-ad", yazi: "Takma adlar" },
-      h("ul", { class: "takma-adlar" }, k.takmaAdlar.map((t) => h("li", {}, t, ikonDugme("kapat", `${t} takma adını kaldır`, { class: "satir-sil", onclick: () => kur((l) => l.filter((x) => x !== t)) })))),
+      h("ul", { class: "takma-adlar" }, k.takmaAdlar.map((t, i) => h("li", {}, t, ikonDugme("kapat", `${t} takma adını kaldır`, {
+        class: "satir-sil",
+        onclick: () => kaldir(`${t} kaldırıldı.`, kur((l) => l.filter((x) => x !== t)), kur((l) => araya(l, i, t))),
+      })))),
       girdi);
   }
 
@@ -198,7 +218,13 @@ export function panelKur(baglam, { kapat }) {
               saat = setTimeout(() => dene(oturum.degistir((d) => bagDegistir(d, bag.kimlik, { [alan]: deger }))), 400);
             },
           }),
-          ikonDugme("kapat", `${kartAdi(oteki)} bağını kaldır`, { class: "satir-sil", onclick: () => dene(oturum.degistir((d) => bagSil(d, bag.kimlik))) }));
+          ikonDugme("kapat", `${kartAdi(oteki)} bağını kaldır`, {
+            class: "satir-sil",
+            onclick: () => {
+              const eski = oturum.dunya.baglar.find((b) => b.kimlik === bag.kimlik);
+              kaldir(`${kartAdi(oteki)} bağı kaldırıldı.`, (d) => bagSil(d, bag.kimlik), (d) => bagEkle(d, eski));
+            },
+          }));
       })),
       h("div", { class: "bag-ekle" }, girdi, sonuclar));
   }
@@ -230,7 +256,11 @@ export function panelKur(baglam, { kapat }) {
       bolum({ anahtar: "renk", yazi: "Renk" }, h("div", { class: "renk-secimi", onchange: (e) => oturum.yaz("dunya", { renk: e.target.value }) },
         Object.entries(RENKLER).map(([anahtar, renk]) => h("label", { title: renk.ad, style: { "--ornek": renk.hex } }, h("input", { type: "radio", name: "panel-renk", value: anahtar, checked: dunya.renk === anahtar, "aria-label": renk.ad }), h("span", {}))))),
       gorselBolumu(),
-      !dunya.kapak && bolum({ anahtar: "arazi", yazi: "Arazi" }, h("button", { type: "button", class: "yazi-dugme", onclick: () => oturum.yaz("dunya", { arazi: { tohum: crypto.getRandomValues(new Uint32Array(1))[0] } }) }, ikon("yenile"), "Yeniden şekillendir")),
+      !dunya.kapak && bolum({ anahtar: "arazi", yazi: "Arazi" }, h("button", { type: "button", class: "yazi-dugme", onclick: () => {
+        const eski = oturum.dunya.arazi;
+        const yeni = { tohum: crypto.getRandomValues(new Uint32Array(1))[0] };
+        kaldir("Arazi yeniden şekillendi.", (d) => dunyaDuzenle(d, { arazi: yeni }), (d) => dunyaDuzenle(d, { arazi: eski }));
+      } }, ikon("yenile"), "Yeniden şekillendir")),
       h("footer", { class: "panel-son" },
         h("p", {}, `Kuruluş ${neZaman(dunya.olusturma)}`),
         h("button", { type: "button", class: "yazi-dugme tehlikeli", onclick: () => onayIste({
