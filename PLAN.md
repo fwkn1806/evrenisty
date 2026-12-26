@@ -7,15 +7,16 @@ evrenisty, siteyi açan herkesin kendi evrenini kurabildiği bir dünya kurma si
 - Siteyi açan herkes kendi dünyasını oluşturabilir.
 - Kod GitHub'da durur, iki yapay zekâ (Claude ve GPT) aynı repoda çalışır.
 - Claude işi böler, inceler ve birleştirir. Son karar repo sahibinindir.
-- Site koduna repo sahibi onay verince başlanır. **Bu onay henüz verilmedi.**
-
-## Öneriler (site koduyla birlikte onaylanacak)
-
-- Üyelik ve sunucu yok. Dünyalar kullanıcının tarayıcısında saklanır.
+- Site küçük parçalara bölünür. Her parça ayrı dal ve ayrı PR'dır, sahibi görmeden sonrakine geçilmez.
+- Üyelik ve sunucu yok. Dünyalar kullanıcının tarayıcısında, IndexedDB'de saklanır.
 - Dünya dosya olarak indirilir, başka bir tarayıcıda yüklenip açılır.
 - Site GitHub Pages'ten yayınlanır.
 - Düz HTML, CSS ve JavaScript modülleri kullanılır; derleme adımı yoktur.
 - Arayüz Türkçe, görünüm koyu ve sade olur.
+- Veri yapısı `SEMA.md`'dedir. Kayıtlar birbirine isimle değil kimlikle bağlanır.
+- Aynı ada uyan birden çok kart varsa site kullanıcıya hangisi olduğunu sorar.
+- Kesme işaretli Türkçe ekler (`Ahmet'in`) otomatik linke dahildir, diğer yazımlar için takma ad eklenir.
+- Her dünyanın adından bir takımyıldız çizilir: her harf bir yıldız.
 
 ## İlk sürüm
 

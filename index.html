@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Evrenini kendin tasarla: dünyanı kur, içini doldur, bağlarını gör.">
+  <title>evrenisty</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231b2d34'/%3E%3Cpath d='M8 21 15 10 24 18' fill='none' stroke='%23e9e5d8' stroke-width='1.5'/%3E%3Cg fill='%23e9e5d8'%3E%3Ccircle cx='8' cy='21' r='2.5'/%3E%3Ccircle cx='15' cy='10' r='3.5'/%3E%3Ccircle cx='24' cy='18' r='2.5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/ana.js"></script>
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="#/">evrenisty</a>
+    <p class="uyari">Deneme sürümü: dünyalar henüz kaydedilmiyor, sayfayı yenilersen silinir.</p>
+  </header>
+
+  <main id="ana">
+    <noscript><p>evrenisty'nin çalışması için tarayıcında JavaScript açık olmalı.</p></noscript>
+  </main>
+
+  <template id="sablon-giris">
+    <div class="kurulum">
+      <form class="kurulum-form" novalidate>
+        <h1>Yeni bir dünya kur</h1>
+
+        <div class="alan">
+          <label for="ad">Dünyanın adı</label>
+          <input id="ad" name="ad" class="ad-girdisi" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="ad-hata">
+          <p class="hata" id="ad-hata" role="alert"></p>
+        </div>
+
+        <fieldset class="turler">
+          <legend>Türü</legend>
+        </fieldset>
+
+        <div class="alan">
+          <label for="aciklama">Kısaca nasıl bir yer? <span class="soluk">(istersen)</span></label>
+          <textarea id="aciklama" name="aciklama" rows="3" maxlength="500"></textarea>
+        </div>
+
+        <button type="submit" class="dugme">Dünyayı kur</button>
+      </form>
+
+      <figure class="gokyuzu">
+        <div class="levha"></div>
+        <figcaption>Yazdığın her harf bu gökyüzünde bir yıldız olur.</figcaption>
+      </figure>
+    </div>
+
+    <section class="dunyalar" aria-labelledby="dunyalar-baslik" hidden>
+      <h2 id="dunyalar-baslik">Dünyaların</h2>
+      <ul class="dunya-listesi"></ul>
+    </section>
+  </template>
+
+  <template id="sablon-dunya">
+    <article class="dunya">
+      <div class="dunya-yazi">
+        <p class="dunya-tur"></p>
+        <h1 tabindex="-1"></h1>
+        <p class="dunya-aciklama"></p>
+        <p class="soluk">Bu dünya henüz boş. Karakter, mekân ve diğer kartlar sonraki parçalarda eklenecek.</p>
+        <p><a href="#/">Dünyalarına dön</a></p>
+      </div>
+      <div class="levha"></div>
+    </article>
+  </template>
+
+  <template id="sablon-yok">
+    <div class="yok">
+      <h1 tabindex="-1">Bu dünya bulunamadı</h1>
+      <p>Sayfa yenilendiyse dünya silinmiştir, bu sürüm henüz kayıt tutmuyor.</p>
+      <p><a href="#/">Yeni bir dünya kur</a></p>
+    </div>
+  </template>
+</body>
+</html>
