@@ -50,7 +50,7 @@ export function panelKur(baglam, { kapat }) {
     if (!kimlik) {
       alan = h("button", { type: "button", class: "gorsel-ekle", dataset: { odak: "gorsel" }, onclick: sec }, ikon("gorsel"), h("span", {}, "Görsel seç ya da buraya bırak"));
     } else {
-      const resim = gorselOgesi(kimlik, null);
+      const resim = gorselOgesi(kimlik, null, { kucuk: true });
       alan = h("div", { class: "gorsel-on" }, resim);
       if (k) {
         // Odak: resim kırpıldığında ortada kalacak nokta

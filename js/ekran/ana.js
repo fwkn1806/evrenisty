@@ -24,7 +24,7 @@ const sure = (ms) => new Promise((tamam) => setTimeout(tamam, ms));
 function durumEkrani({ baslik, metin, eylem }) {
   return {
     baslik: `${baslik} - evrenisty`,
-    parca: h("div", { class: "durum-ekrani" }, h("h1", { tabindex: "-1" }, baslik), h("p", { role: "alert" }, metin), h("div", {}, eylem)),
+    parca: h("main", { class: "durum-ekrani" }, h("h1", { tabindex: "-1" }, baslik), h("p", { role: "alert" }, metin), h("div", {}, eylem)),
   };
 }
 const bulunamadi = () => durumEkrani({

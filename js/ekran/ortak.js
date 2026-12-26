@@ -32,6 +32,10 @@ const elma = /Mac|iPhone|iPad/.test(navigator.platform);
 export const kisayol = (tus) => (elma ? `⌘${tus}` : `Ctrl ${tus}`);
 export const kisayolMu = (olay, tus) => (elma ? olay.metaKey : olay.ctrlKey) && !olay.altKey && !olay.shiftKey && olay.key.toLowerCase() === tus;
 
+// Bir ad iki satıra bölünürse satır başına düşen harf sayısı. Büyük başlıklar
+// yazı boyunu buna göre seçer.
+export const satirHarfi = (ad) => Math.max(...ad.split(" ").map((s) => s.length), Math.ceil(ad.length / 2));
+
 /* Zaman */
 
 const goreli = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
@@ -90,6 +94,26 @@ export function yaziAlani({ tekSatir = false, onyaz, ...ozellikler }) {
   alan.addEventListener("boy", () => boyunaUy(alan)); // Değeri dışarıdan değişince
   boyIzle?.observe(alan);
   return alan;
+}
+
+/* Görününce çizilenler */
+
+// Öğe ekrana yaklaşınca, sonra da boyutu her değiştiğinde islev(oge) çağrılır.
+// Uzun bir listenin aşağıda kalan çizimleri boşuna hesaplanmaz.
+const cizimler = new WeakMap();
+const boyutlananlar = new ResizeObserver((kayitlar) => {
+  for (const { target } of kayitlar) if (target.isConnected && target.clientWidth) cizimler.get(target)(target);
+});
+const yaklasanlar = new IntersectionObserver((kayitlar) => {
+  for (const { target, isIntersecting } of kayitlar) {
+    if (!isIntersecting) continue;
+    yaklasanlar.unobserve(target);
+    boyutlananlar.observe(target);
+  }
+}, { rootMargin: "30%", scrollMargin: "30%" });
+export function gorununce(oge, islev) {
+  cizimler.set(oge, islev);
+  yaklasanlar.observe(oge);
 }
 
 /* Bildirim ve onay */

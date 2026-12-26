@@ -140,7 +140,7 @@ export function kurulumEkrani({ ilk = false } = {}) {
   const pencereBoyu = new ResizeObserver(adiSigdir);
   return {
     baslik: "Yeni dünya - evrenisty",
-    parca: form,
+    parca: h("main", {}, form),
     acilinca() {
       arazi = canliArazi(tuval, { tohum: tohum(), tur: secim.tur, renk: secim.renk });
       pencereBoyu.observe(form);

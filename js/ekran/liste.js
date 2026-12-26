@@ -44,7 +44,7 @@ export function listeSayfasi(baglam, tur) {
       return;
     }
     liste.replaceChildren(...kartlar.map((kart) => {
-      const gorsel = h("span", { class: "liste-gorsel" }, kartGorseli(dunya, kart, { genis: 1.6 }));
+      const gorsel = h("span", { class: "liste-gorsel" }, kartGorseli(dunya, kart, { genis: 1.6, kucuk: tur !== "mekan" }));
       if (kart.kimlik === baglam.oncekiKart) gorsel.style.viewTransitionName = "gorsel";
       return h("li", {}, h("a", {
         href: baglam.kartAdresi(kart),

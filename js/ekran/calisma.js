@@ -185,7 +185,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
 
   /* Açılıp kapanan parçalar */
 
-  const sayfaYeri = h("main", { class: "sayfa-yeri", tabindex: "-1" });
+  const sayfaYeri = h("div", { class: "sayfa-yeri", tabindex: "-1" });
   const panel = panelKur(baglam, { kapat: () => panelDurumu(false) });
   const govde = h("div", { class: "calisma", style: pigment(oturum.dunya.renk) },
     menu,
@@ -193,7 +193,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
       menuDurumu(false);
       panelDurumu(false);
     } }),
-    h("section", { class: "orta" }, serit, sayfaYeri),
+    h("main", { class: "orta" }, serit, sayfaYeri),
     panel.oge,
     h("div", { class: "odak-cikis" },
       h("span", { class: "odak-sayac" }),

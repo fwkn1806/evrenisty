@@ -4,20 +4,20 @@ import { dunyalariListele, kayitKalici } from "../depo.js";
 import { DUNYA_TURLERI } from "../sema.js";
 import { ikon } from "./ikon.js";
 import { dunyaKapagi } from "./kapak-gorseli.js";
-import { h, marka, neZaman, pigment } from "./ortak.js";
+import { h, marka, neZaman, pigment, satirHarfi } from "./ortak.js";
 import { hatirla, hatirlanan } from "./tercih.js";
 
 const kayitYazisi = (n) => (n ? `${n} kayıt` : "Henüz boş");
 
 function dilim(dunya) {
   const tur = DUNYA_TURLERI[dunya.tur].ad;
-  const kapak = dunyaKapagi(dunya, () => ({ olcek: 1.5 }));
+  const kapak = dunyaKapagi(dunya, (t) => ({ olcek: 1.5, once: Boolean(t.closest(".acik")) }));
   return h("li", { class: "dilim", style: pigment(dunya.renk), dataset: { kimlik: dunya.kimlik } },
-    h("a", { href: `#/dunya/${dunya.kimlik}`, "aria-label": `${dunya.ad}, ${tur}, ${kayitYazisi(dunya.kartlar.length)}`, draggable: "false" },
+    h("a", { href: `#/dunya/${dunya.kimlik}`, draggable: "false" },
       h("span", { class: "dilim-kapak" },
         kapak,
-        h("span", { class: `dilim-sirt harf harf-${dunya.tur}` }, dunya.ad),
-        h("span", { class: `dilim-ad harf harf-${dunya.tur}` }, dunya.ad)),
+        h("span", { class: `dilim-sirt harf harf-${dunya.tur}`, "aria-hidden": "true" }, dunya.ad),
+        h("span", { class: `dilim-ad harf harf-${dunya.tur}`, style: { "--harf": satirHarfi(dunya.ad) } }, dunya.ad)),
       h("span", { class: "dilim-kunye" },
         h("span", { class: "soz" }, dunya.aciklama || tur),
         h("span", { class: "bilgi" },
@@ -91,7 +91,7 @@ export async function kutuphaneEkrani() {
 
   return {
     baslik: "evrenisty",
-    parca: h("div", { class: "kutuphane" },
+    parca: h("main", { class: "kutuphane" },
       h("header", { class: "ust-serit" }, marka(), saklama),
       h("h1", { class: "gizli-metin", tabindex: "-1" }, "Dünyaların"),
       raf),

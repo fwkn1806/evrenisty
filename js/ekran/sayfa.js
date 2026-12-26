@@ -17,6 +17,7 @@ import { muhur } from "./isaret.js";
 import { gorselOgesi } from "./kapak-gorseli.js";
 import { h, yaziAlani } from "./ortak.js";
 
+const EN_COK_DURAK = 5; // Fırça izinin üstüne dizilen özellikler, kalanı yandaki cetvelde
 const GORSEL_ADI = { karakter: "Portre ekle", mekan: "Manzara ekle", grup: "Arma ekle", esya: "Görsel ekle", teknik: "Görsel ekle" };
 
 export function kartSayfasi(baglam, ilk) {
@@ -61,6 +62,10 @@ export function kartSayfasi(baglam, ilk) {
     onyaz: (v) => oturum.yaz(kimlik, { ozet: v }),
     onkeydown: sonraki(() => metin),
   });
+  const adBoyu = (v) => {
+    ad.classList.toggle("uzun", v.length > 26);
+    ad.classList.toggle("cok-uzun", v.length > 48);
+  };
   const ad = yaziAlani({
     tekSatir: true,
     class: "kart-adi",
@@ -68,18 +73,25 @@ export function kartSayfasi(baglam, ilk) {
     placeholder: KART_TURLERI[tur].adsiz,
     "aria-label": "Ad",
     maxlength: SINIR.kartAdi,
-    onyaz: (v) => oturum.yaz(kimlik, { ad: v }),
+    onyaz: (v) => {
+      adBoyu(v);
+      oturum.yaz(kimlik, { ad: v });
+    },
     onkeydown: sonraki(() => ozet),
   });
+  adBoyu(ilk.ad);
   const baslik = h("h1", {}, ad);
   const yazilar = { ad: [ad, "ad"], ozet: [ozet, "ozet"], metin: [metin, "metin"] };
 
   /* Özellikler */
 
-  function olgular(sinif = "", yerlestir) {
+  // bas, son: özelliklerin yalnızca bir bölümünü göstermek için. İlk bölüm boşsa
+  // ekleme düğmesini gösterir, sonrakiler boşken görünmez.
+  function olgular(sinif = "", { bas = 0, son, yerlestir } = {}) {
     const oge = h("dl", { class: `olgular ${sinif}` });
     return parca(oge, () => kart().ozellikler, () => {
-      const { ozellikler } = kart();
+      const ozellikler = kart().ozellikler.slice(bas, son);
+      oge.hidden = bas > 0 && !ozellikler.length;
       oge.replaceChildren(...ozellikler.map((o) => h("div", { onclick: () => baglam.paneliAc(`ozellik:${o.kimlik}`) },
         h("dt", {}, o.ad || "Adsız"),
         h("dd", {}, h("button", { type: "button", class: o.deger ? null : "bos" }, o.deger || "Boş")))));
@@ -159,11 +171,14 @@ export function kartSayfasi(baglam, ilk) {
       const yerlestir = () => {
         if (!duraklar || !liste) return;
         const l = [...liste.children].filter((x) => !x.classList.contains("olgu-ekle"));
-        duraklar(Math.max(l.length, 1)).forEach(({ x, ust, alt }, i) => {
+        liste.style.setProperty("--durak", l.length);
+        duraklar(Math.max(l.length, 1)).forEach((d, i) => {
           if (!l[i]) return;
           const altta = i % 2 === 1;
-          l[i].style.setProperty("--x", `${x * 100}%`);
-          l[i].style.setProperty("--y", `${(altta ? alt : ust) * 100}%`);
+          const [iz, bos] = altta ? [d.alt, d.bosAlt] : [d.ust, d.bosUst];
+          l[i].style.setProperty("--x", `${d.x * 100}%`);
+          l[i].style.setProperty("--y", `${bos * 100}%`);
+          l[i].style.setProperty("--uzan", `${Math.abs(bos - iz) * akis.clientHeight}px`);
           l[i].classList.toggle("altta", altta);
         });
       };
@@ -172,14 +187,14 @@ export function kartSayfasi(baglam, ilk) {
           duraklar = d;
           yerlestir();
         } }),
-        olgular("durak", (oge) => {
+        olgular("durak", { son: EN_COK_DURAK, yerlestir: (oge) => {
           liste = oge;
           yerlestir();
-        }));
+        } }));
       return h("article", { class: "kayit beceri" }, akis,
         h("div", { class: "beceri-govde" },
           h("div", { class: "yazi" }, baslik, ozet, metin),
-          h("div", { class: "beceri-yan" }, baglar({ baslikYazisi: "Bilenler", ekle: "Bilen ekle" }), anaGorsel("beceri-gorsel", () => h("span")))));
+          h("div", { class: "beceri-yan" }, baglar({ baslikYazisi: "Bilenler", ekle: "Bilen ekle" }), olgular("cetvel tek", { bas: EN_COK_DURAK }), anaGorsel("beceri-gorsel", () => h("span")))));
     },
   };
 
@@ -198,6 +213,7 @@ export function kartSayfasi(baglam, ilk) {
       for (const [alan, anahtar] of Object.values(yazilar)) {
         if (alan !== document.activeElement && alan.value !== k[anahtar]) {
           alan.value = k[anahtar];
+          if (alan === ad) adBoyu(k.ad);
           alan.dispatchEvent(new Event("boy"));
         }
       }

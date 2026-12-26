@@ -9,7 +9,7 @@
 //                                 Var olan dünyayı değiştirip kaydeder, kaydedilen
 //                                 halini verir. gorseller: aynı anda eklenecekler.
 //   dunyaSil(kimlik)              Dünyayı görselleriyle birlikte kalıcı olarak siler.
-//   gorselGetir(kimlik)           { kimlik, dunya, blob, en, boy } ya da null.
+//   gorselGetir(kimlik)           { kimlik, dunya, blob, kucuk, en, boy } ya da null.
 //   gorselleriTemizle(kimlik)     Dünyada artık kullanılmayan görselleri siler.
 //   kayitKalici()                 false ise tarayıcı kayda izin vermiyordur:
 //                                 site çalışır ama dünyalar sayfa kapanınca gider.

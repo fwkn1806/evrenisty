@@ -6,6 +6,7 @@ import { h } from "./ortak.js";
 const TURLER = ["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif", "image/bmp"];
 const EN_BUYUK_DOSYA = 40 * 1024 * 1024;
 const EN_UZUN_KENAR = 2200;
+const KUCUK_KENAR = 960;
 
 const blobYap = (tuval, tur, nitelik) => new Promise((tamam) => tuval.toBlob(tamam, tur, nitelik));
 
@@ -18,7 +19,22 @@ function saydamMi(resim) {
   return false;
 }
 
-// { kimlik, blob, en, boy }
+// Resmi en uzun kenarı bu kadar olacak şekilde küçültür: { blob, en, boy }
+async function kucult(resim, kenar, saydam) {
+  const k = Math.min(1, kenar / Math.max(resim.width, resim.height));
+  const [en, boy] = [Math.max(1, Math.round(resim.width * k)), Math.max(1, Math.round(resim.height * k))];
+  const tuval = h("canvas", { width: en, height: boy });
+  const ctx = tuval.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(resim, 0, 0, en, boy);
+  let blob = await blobYap(tuval, "image/webp", 0.86);
+  // Safari WebP yazamaz, istenince PNG verir; saydam değilse JPEG çok daha küçüktür.
+  if (blob?.type !== "image/webp") blob = saydam ? await blobYap(tuval, "image/png") : await blobYap(tuval, "image/jpeg", 0.88);
+  if (!blob) throw new EvrenHatasi("GORSEL_BOZUK", "Bu resim işlenemedi.");
+  return { blob, en, boy };
+}
+
+// { kimlik, blob, kucuk, en, boy }. kucuk: listeler için hafif kopya, resim zaten küçükse null.
 export async function gorselAl(dosya) {
   if (!TURLER.includes(dosya.type)) {
     throw new EvrenHatasi("GORSEL_TUR", "Bu dosya bir resim değil. PNG, JPEG, WebP, AVIF ya da GIF seç.");
@@ -30,19 +46,14 @@ export async function gorselAl(dosya) {
   } catch (neden) {
     throw new EvrenHatasi("GORSEL_BOZUK", "Bu resim açılamadı. Dosya bozuk olabilir.", neden);
   }
-  const k = Math.min(1, EN_UZUN_KENAR / Math.max(resim.width, resim.height));
-  const [en, boy] = [Math.max(1, Math.round(resim.width * k)), Math.max(1, Math.round(resim.height * k))];
-  const tuval = h("canvas", { width: en, height: boy });
-  const ctx = tuval.getContext("2d");
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(resim, 0, 0, en, boy);
-  const saydam = dosya.type !== "image/jpeg" && saydamMi(resim);
-  resim.close();
-  let blob = await blobYap(tuval, "image/webp", 0.86);
-  // Safari WebP yazamaz, istenince PNG verir; saydam değilse JPEG çok daha küçüktür.
-  if (blob?.type !== "image/webp") blob = saydam ? await blobYap(tuval, "image/png") : await blobYap(tuval, "image/jpeg", 0.88);
-  if (!blob) throw new EvrenHatasi("GORSEL_BOZUK", "Bu resim işlenemedi.");
-  return { kimlik: crypto.randomUUID(), blob, en, boy };
+  try {
+    const saydam = dosya.type !== "image/jpeg" && saydamMi(resim);
+    const buyuk = await kucult(resim, EN_UZUN_KENAR, saydam);
+    const kucuk = Math.max(buyuk.en, buyuk.boy) > KUCUK_KENAR * 1.25 ? (await kucult(resim, KUCUK_KENAR, saydam)).blob : null;
+    return { kimlik: crypto.randomUUID(), ...buyuk, kucuk };
+  } finally {
+    resim.close();
+  }
 }
 
 export function dosyaSec() {

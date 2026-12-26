@@ -7,7 +7,7 @@ import { KART_TURLERI } from "../sema.js";
 import { HARITA_BOYU, HARITA_ENI, araziCiz, haritaBirimi, karadaYer } from "./arazi.js";
 import { ikon } from "./ikon.js";
 import { dunyaAyari, dunyaKapagi } from "./kapak-gorseli.js";
-import { h, neZaman } from "./ortak.js";
+import { h, neZaman, satirHarfi } from "./ortak.js";
 
 const EN_COK_AD = 60;
 
@@ -173,6 +173,7 @@ export function kapakSayfasi(baglam) {
     const { dunya } = oturum;
     ad.textContent = dunya.ad;
     ad.className = `harf harf-${dunya.tur}`;
+    ad.style.setProperty("--harf", satirHarfi(dunya.ad));
     zeminCiz();
     yerleriCiz();
     onsozCiz();

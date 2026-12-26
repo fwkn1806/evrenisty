@@ -5,9 +5,10 @@
 //                               başka araziye dönüşen harita.
 //   karadaYer(ayar, { dolu })   Haritada suya denk gelmeyen, dolu yerlerden uzak bir nokta.
 //
-// ayar: { tohum, tur, renk, olcek, merkez: { x, y } }
+// ayar: { tohum, tur, renk, olcek, merkez: { x, y }, once }
 //   olcek   Tuvalin yüksekliğine sığan arazi miktarı. Küçüldükçe yakınlaşır.
 //   merkez  Haritanın ortasından uzaklık, arazi biriminde.
+//   once    true ise sırada bekleyen ötekilerden önce çizilir.
 //
 // Bütün haritalar görünmeyen tek bir WebGL tuvalinde hesaplanıp kopyalanır:
 // tarayıcılar aynı anda ancak birkaç WebGL tuvaline izin veriyor.
@@ -241,7 +242,8 @@ function boyutla(tuval, netlik) {
 }
 
 const arsiv = new Map(); // Son çizilenler: ekranlar arasında gidip gelirken yeniden hesaplama.
-let kuyruk = Promise.resolve();
+const sira = []; // Çizilmeyi bekleyenler: { tuval, ayar, tamam }
+let calisan = false;
 
 async function tekKare(tuval, ayar) {
   if (!boyutla(tuval, Math.min(devicePixelRatio || 1, 1.5))) return false;
@@ -272,19 +274,36 @@ async function tekKare(tuval, ayar) {
   return true;
 }
 
-export function araziCiz(tuval, ayar) {
-  const is = kuyruk.then(async () => {
-    try {
-      const oldu = await tekKare(tuval, ayar);
-      if (oldu) tuval.classList.add("cizildi");
-      return oldu;
-    } catch (hata) {
-      console.warn("Arazi çizilemedi:", hata);
-      return false;
+// Haritalar birer birer çizilir ve aralarında tarayıcıya soluk aldırılır:
+// kalabalık bir ekranda sayfa donmaz, haritalar sırayla belirir.
+async function sirayiYurut() {
+  while (sira.length) {
+    const once = sira.findIndex((is) => is.ayar.once);
+    const [{ tuval, ayar, tamam }] = sira.splice(Math.max(once, 0), 1);
+    let oldu = false;
+    if (tuval.isConnected) {
+      try {
+        oldu = await tekKare(tuval, ayar);
+        if (oldu) tuval.classList.add("cizildi");
+      } catch (hata) {
+        console.warn("Arazi çizilemedi:", hata);
+      }
     }
+    tamam(oldu);
+    await biraz();
+  }
+  calisan = false;
+}
+
+export function araziCiz(tuval, ayar) {
+  return new Promise((tamam) => {
+    const eski = sira.findIndex((is) => is.tuval === tuval);
+    if (eski >= 0) sira.splice(eski, 1)[0].tamam(false); // Aynı tuvalin yalnızca son isteği çizilir.
+    sira.push({ tuval, ayar, tamam });
+    if (calisan) return;
+    calisan = true;
+    sirayiYurut();
   });
-  kuyruk = is;
-  return is;
 }
 
 export function canliArazi(tuval, ilkAyar) {

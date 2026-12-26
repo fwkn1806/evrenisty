@@ -14,6 +14,7 @@
 .kutuphane { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; min-height: 30rem; }
 .raf {
   --sirt: 5.75rem;
+  --acik-en: max(34rem, calc(100vw - var(--kapali) * var(--sirt))); /* Açık dilimin eni */
   display: flex;
   min-height: 0;
   border-top: 1px solid var(--cizgi);
@@ -37,7 +38,7 @@
   position: absolute;
   top: 0;
   left: 50%;
-  width: max(34rem, calc(100vw - var(--kapali) * var(--sirt)));
+  width: var(--acik-en);
   height: 100%;
   object-fit: cover;
   transform: translateX(-50%);
@@ -64,10 +65,10 @@
 }
 .dilim-ad {
   position: absolute;
-  right: clamp(1.25rem, 3vw, 3rem);
   bottom: clamp(1.25rem, 3vw, 2.5rem);
   left: clamp(1.25rem, 3vw, 3rem);
-  font-size: clamp(2.4rem, 6.2vw, 6.4rem);
+  width: calc(var(--acik-en) - 2 * clamp(1.25rem, 3vw, 3rem));
+  font-size: clamp(1.5rem, min(max(6.2vw, 2.4rem), var(--acik-en) * 1.04 / var(--harf, 8)), 6.4rem);
   line-height: 1.1;
   opacity: 0;
   transition: opacity 200ms;
@@ -157,7 +158,7 @@
 @media (max-width: 44rem) {
   .saklama { display: none; }
   .kutuphane { height: auto; min-height: 100dvh; grid-template-rows: auto 1fr; }
-  .raf { flex-direction: column; overflow: visible; }
+  .raf { --acik-en: 100vw; flex-direction: column; overflow: visible; }
   .dilim { flex: 0 0 5.5rem; border-right: 0; border-bottom: 1px solid var(--komur); transition: flex-basis 520ms var(--yay); }
   .dilim.acik { flex: 0 0 min(30rem, 68dvh); min-width: 0; }
   .dilim > a { grid-template-rows: minmax(0, 1fr) 0; }

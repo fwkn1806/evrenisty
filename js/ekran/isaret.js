@@ -177,10 +177,17 @@ export function izCiz(tuval, kimlik, renk, { kil = 54, kalinlik = 0.085 } = {}) 
   }
   ctx.globalAlpha = 1;
 
-  // İzin üstünde eşit aralıklı noktalar (0-1), yazıları izin üstüne dizmek için.
+  // İzin üstünde eşit aralıklı duraklar, yazıları izin üstüne dizmek için (hepsi 0-1).
+  // ust, alt: izin tam o noktadaki kenarları. bosUst, bosAlt: yazının eni boyunca
+  // izin en çok uzandığı yer, yani yazının güvenle durabileceği sınır.
+  const kenarlar = (x, yaricap) => {
+    const yakin = n.filter((p) => Math.abs(p[0] - x) < yaricap).map((p) => p[1] / boy);
+    return yakin.length ? [Math.min(...yakin), Math.max(...yakin)] : [0.5, 0.5];
+  };
   return (adet) => Array.from({ length: adet }, (_, k) => {
     const x = en * ((k + 0.5) / adet);
-    const yakin = n.filter((p) => Math.abs(p[0] - x) < en * 0.01).map((p) => p[1]);
-    return { x: x / en, ust: (yakin.length ? Math.min(...yakin) : boy / 2) / boy, alt: (yakin.length ? Math.max(...yakin) : boy / 2) / boy };
+    const [ust, alt] = kenarlar(x, en * 0.01);
+    const [bosUst, bosAlt] = kenarlar(x, Math.min(en * 0.36 / adet, en * 0.09));
+    return { x: x / en, ust, alt, bosUst, bosAlt };
   });
 }
