@@ -11,7 +11,7 @@ import { ikon } from "./ikon.js";
 import { dunyaAyari, gorselTanit } from "./kapak-gorseli.js";
 import { kapakSayfasi } from "./kapak.js";
 import { listeSayfasi } from "./liste.js";
-import { bildir, h, hataBildir, ikonDugme, kisayol, kisayolMu, pigment } from "./ortak.js";
+import { bildir, gecisle, h, hataBildir, ikonDugme, kisayol, kisayolMu, pigment } from "./ortak.js";
 import { oturumAc } from "./oturum.js";
 import { panelKur } from "./panel.js";
 import { kartSayfasi } from "./sayfa.js";
@@ -285,8 +285,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
       sayfayiYerlestir();
       await Promise.race([sayfa.acilinca?.(), new Promise((tamam) => setTimeout(tamam, 250))]);
     };
-    if (document.startViewTransition && !document.hidden) await document.startViewTransition(degis).updateCallbackDone.catch(() => {});
-    else await degis();
+    await gecisle(degis);
     if (!sayfaYeri.contains(document.activeElement) && !menu.contains(document.activeElement)) sayfaYeri.focus({ preventScroll: true });
     return baslik();
   }

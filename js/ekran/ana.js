@@ -13,7 +13,7 @@
 //   git       Aynı dünyanın içinde başka sayfaya geçer (yalnızca çalışma alanı).
 
 import { hataMesaji } from "../hata.js";
-import { h } from "./ortak.js";
+import { gecisle, h } from "./ortak.js";
 import { kurulumEkrani } from "./kurulum.js";
 import { kutuphaneEkrani } from "./kutuphane.js";
 import { calismaEkrani } from "./calisma.js";
@@ -83,8 +83,17 @@ async function goster({ ilk = false } = {}) {
     await Promise.race([ekran.acilinca?.(), sure(300)]);
     if (!ilk && !ana.contains(document.activeElement)) ana.querySelector("[tabindex='-1']")?.focus({ preventScroll: true });
   };
-  if (ilk || !document.startViewTransition || document.hidden) await yerlestir();
-  else await document.startViewTransition(yerlestir).updateCallbackDone.catch(() => {});
+  if (ilk) await yerlestir();
+  else await gecisle(yerlestir);
+}
+
+// Dosya, bırakma alanının dışına düşerse tarayıcı siteden çıkıp onu açmasın.
+for (const olayAdi of ["dragover", "drop"]) {
+  window.addEventListener(olayAdi, (olay) => {
+    if (olay.defaultPrevented || !olay.dataTransfer?.types.includes("Files")) return;
+    olay.preventDefault();
+    olay.dataTransfer.dropEffect = "none";
+  });
 }
 
 window.addEventListener("hashchange", () => goster());

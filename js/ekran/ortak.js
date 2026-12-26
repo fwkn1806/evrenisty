@@ -30,7 +30,9 @@ export function ikonDugme(ad, etiket, ozellikler = {}) {
 
 const elma = /Mac|iPhone|iPad/.test(navigator.platform);
 export const kisayol = (tus) => (elma ? `⌘${tus}` : `Ctrl ${tus}`);
-export const kisayolMu = (olay, tus) => (elma ? olay.metaKey : olay.ctrlKey) && !olay.altKey && !olay.shiftKey && olay.key.toLowerCase() === tus;
+// Türkçe klavyede I ve İ ayrı tuşlar, ikisi de "i" kısayolu sayılır.
+const tusHarfi = (olay) => olay.key.toLocaleLowerCase("tr").replace("ı", "i");
+export const kisayolMu = (olay, tus) => (elma ? olay.metaKey : olay.ctrlKey) && !olay.altKey && !olay.shiftKey && tusHarfi(olay) === tus;
 
 // Bir ad iki satıra bölünürse satır başına düşen harf sayısı. Büyük başlıklar
 // yazı boyunu buna göre seçer.
@@ -94,6 +96,21 @@ export function yaziAlani({ tekSatir = false, onyaz, ...ozellikler }) {
   alan.addEventListener("boy", () => boyunaUy(alan)); // Değeri dışarıdan değişince
   boyIzle?.observe(alan);
   return alan;
+}
+
+/* Ekran geçişi */
+
+// Ekranı yumuşak bir geçişle değiştirir. Tarayıcı desteklemiyorsa değişiklik
+// hemen yapılır. Geçiş bitmeden yenisi başlarsa eskisi yarıda kesilir, sorun değil.
+export async function gecisle(degistir) {
+  if (!document.startViewTransition || document.hidden) {
+    await degistir();
+    return;
+  }
+  const gecis = document.startViewTransition(degistir);
+  gecis.ready.catch(() => {});
+  gecis.finished.catch(() => {});
+  await gecis.updateCallbackDone;
 }
 
 /* Görününce çizilenler */
