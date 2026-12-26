@@ -1,10 +1,13 @@
-// Bir addan takımyıldız çizer. Aynı ad her zaman aynı şekli verir.
-// Her harf bir yıldızdır, boşluk çizgiyi keser. Bir yıldızın yeri yalnızca
-// kendinden önceki harflere bağlıdır; yazmaya devam edince eskiler kıpırdamaz.
+// Bir addan takımyıldızın hesabını yapar, çizmez (çizim: js/ekran/takimyildiz.js).
+// Aynı ad her zaman aynı şekli verir. Her harf bir yıldızdır, boşluk çizgiyi keser.
+// Bir yıldızın yeri yalnızca kendinden önceki harflere bağlıdır; yazmaya devam
+// edince eskiler kıpırdamaz.
+//
+// Koordinatlar: merkezi 0,0 olan 100 yarıçaplı bir daire.
 
-const SVG = "http://www.w3.org/2000/svg";
-const YARICAP = 86; // levha 200x200, merkez 0,0
+const YARICAP = 86; // Yıldızlar kenara bu kadar yaklaşabilir.
 const UNLULER = "aeıioöuüâîû";
+const CIZGI_BOSLUGU = 2; // Çizgi yıldıza değmeden biter, eski gök atlaslarındaki gibi.
 
 function karma(metin) {
   let h = 2166136261;
@@ -26,6 +29,7 @@ function rastgele(tohum) {
 
 const uzaklik = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// [{ x, y, boy, bagli }]  bagli: bir önceki yıldıza çizgiyle bağlanır
 export function yildizlar(ad) {
   const harfler = Array.from(ad.replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"));
   const sonuc = [];
@@ -43,6 +47,7 @@ export function yildizlar(ad) {
     let enIyi = null;
     let enIyiPuan = -Infinity;
 
+    // Birkaç yer dener, diğer yıldızlara en uzak ve dairenin içinde olanı seçer.
     for (let i = 0; i < 40; i++) {
       let aday;
       if (onceki && !yeniKelime) {
@@ -72,54 +77,32 @@ export function yildizlar(ad) {
   return sonuc;
 }
 
-function oge(ad, ozellikler) {
-  const e = document.createElementNS(SVG, ad);
-  for (const [k, v] of Object.entries(ozellikler)) e.setAttribute(k, v);
-  return e;
-}
-
-// yeniBaslangic: bu sıradan sonraki yıldızlar belirerek gelir.
-export function takimyildizCiz(ad, { arkaplan = true, yeniBaslangic = Infinity } = {}) {
-  const svg = oge("svg", { viewBox: "-100 -100 200 200", "aria-hidden": "true", class: "takimyildiz" });
-  svg.append(oge("circle", { r: 98, class: "gok" }));
-
-  if (arkaplan) {
-    const r = rastgele(7);
-    for (let i = 0; i < 110; i++) {
-      const aci = r() * Math.PI * 2;
-      const boy = Math.sqrt(r()) * 95;
-      svg.append(oge("circle", {
-        cx: (Math.cos(aci) * boy).toFixed(1),
-        cy: (Math.sin(aci) * boy).toFixed(1),
-        r: (0.25 + r() * 0.4).toFixed(2),
-        class: "toz",
-      }));
-    }
-  }
-
-  const liste = yildizlar(ad);
+// [{ x1, y1, x2, y2, yildiz }]  yildiz: çizginin ulaştığı yıldızın sırası
+export function cizgiler(liste) {
+  const sonuc = [];
   liste.forEach((y, i) => {
     if (!y.bagli) return;
     const o = liste[i - 1];
     const u = uzaklik(o, y) || 1;
-    // Çizgi yıldıza değmeden biter, eski gök atlaslarındaki gibi.
     const dx = (y.x - o.x) / u;
     const dy = (y.y - o.y) / u;
-    svg.append(oge("line", {
-      x1: (o.x + dx * (o.boy + 2)).toFixed(1),
-      y1: (o.y + dy * (o.boy + 2)).toFixed(1),
-      x2: (y.x - dx * (y.boy + 2)).toFixed(1),
-      y2: (y.y - dy * (y.boy + 2)).toFixed(1),
-      class: i >= yeniBaslangic ? "cizgi yeni" : "cizgi",
-    }));
+    sonuc.push({
+      x1: o.x + dx * (o.boy + CIZGI_BOSLUGU),
+      y1: o.y + dy * (o.boy + CIZGI_BOSLUGU),
+      x2: y.x - dx * (y.boy + CIZGI_BOSLUGU),
+      y2: y.y - dy * (y.boy + CIZGI_BOSLUGU),
+      yildiz: i,
+    });
   });
-  liste.forEach((y, i) => {
-    svg.append(oge("circle", {
-      cx: y.x.toFixed(1),
-      cy: y.y.toFixed(1),
-      r: y.boy.toFixed(2),
-      class: i >= yeniBaslangic ? "yildiz yeni" : "yildiz",
-    }));
+  return sonuc;
+}
+
+// Arka plandaki küçük yıldızlar, her çağrıda aynı yerlerde: [{ x, y, boy }]
+export function yildizTozu(adet = 110) {
+  const r = rastgele(7);
+  return Array.from({ length: adet }, () => {
+    const aci = r() * Math.PI * 2;
+    const uzak = Math.sqrt(r()) * 95;
+    return { x: Math.cos(aci) * uzak, y: Math.sin(aci) * uzak, boy: 0.25 + r() * 0.4 };
   });
-  return svg;
 }

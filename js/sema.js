@@ -1,5 +1,7 @@
 // SEMA.md'nin koddaki karşılığı. Yapıyı değiştirmeden önce SEMA.md'ye bak.
 
+import { EvrenHatasi } from "./hata.js";
+
 export const SURUM = 1;
 export const AD_SINIRI = 60;
 export const ACIKLAMA_SINIRI = 500;
@@ -18,9 +20,9 @@ export function adiDuzelt(ad) {
 
 export function yeniDunya({ ad, tur, aciklama = "" }) {
   const temizAd = adiDuzelt(ad);
-  if (!temizAd) throw new Error("Dünyanın adı boş olamaz.");
-  if (temizAd.length > AD_SINIRI) throw new Error(`Dünyanın adı en fazla ${AD_SINIRI} karakter olabilir.`);
-  if (!Object.hasOwn(DUNYA_TURLERI, tur)) throw new Error("Bilinmeyen dünya türü.");
+  if (!temizAd) throw new EvrenHatasi("AD_BOS", "Dünyanın adı boş olamaz.");
+  if (temizAd.length > AD_SINIRI) throw new EvrenHatasi("AD_UZUN", `Dünyanın adı en fazla ${AD_SINIRI} karakter olabilir.`);
+  if (!Object.hasOwn(DUNYA_TURLERI, tur)) throw new EvrenHatasi("TUR_YOK", "Bilinmeyen dünya türü.");
 
   const simdi = new Date().toISOString();
   return {

@@ -5,9 +5,7 @@ evrenisty, siteyi açan herkesin kendi evrenini kurabildiği bir dünya kurma si
 ## Kararlar
 
 - Siteyi açan herkes kendi dünyasını oluşturabilir.
-- Kod GitHub'da durur, iki yapay zekâ (Claude ve GPT) aynı repoda çalışır.
-- Claude işi böler, inceler ve birleştirir. Son karar repo sahibinindir.
-- Site küçük parçalara bölünür. Her parça ayrı dal ve ayrı PR'dır, sahibi görmeden sonrakine geçilmez.
+- Kodu Claude yazar, son karar repo sahibinindir. İş küçük parçalar halinde ilerler (`GOREVLER.md`).
 - Üyelik ve sunucu yok. Dünyalar kullanıcının tarayıcısında, IndexedDB'de saklanır.
 - Dünya dosya olarak indirilir, başka bir tarayıcıda yüklenip açılır.
 - Site GitHub Pages'ten yayınlanır.
@@ -35,3 +33,5 @@ Harita, zaman çizelgesi, ortak düzenleme, üyelik ve veritabanı.
 
 - Tarayıcı verisi silinirse yedeği alınmamış dünya kaybolur. Site kullanıcıya yedek almasını hatırlatmalı.
 - Cihazlar arasında eşitleme yoktur.
+- Gizli sekmede kurulan dünyalar sekme kapanınca silinir.
+- Safari, yedi günlük kullanım boyunca hiç açılmayan sitelerin kaydını silebilir.

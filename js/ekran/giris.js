@@ -1,11 +1,13 @@
-import { DUNYA_TURLERI, adiDuzelt, yeniDunya } from "./sema.js";
-import { dunyaGetir, dunyaKaydet, dunyalariListele } from "./depo.js";
-import { takimyildizCiz, yildizlar } from "./takimyildiz.js";
+// Giriş ekranı: dünya kurma formu ve dünya listesi.
 
-const ana = document.getElementById("ana");
+import { dunyaEkle, dunyalariListele, kaliciSaklamaIste } from "../depo.js";
+import { hataMesaji } from "../hata.js";
+import { DUNYA_TURLERI, adiDuzelt, yeniDunya } from "../sema.js";
+import { yildizlar } from "../takimyildiz.js";
+import { sablon } from "./ortak.js";
+import { takimyildizCiz } from "./takimyildiz.js";
+
 const ORNEK_AD = "evrenisty";
-
-const sablon = (ad) => document.getElementById(`sablon-${ad}`).content.cloneNode(true);
 
 function dunyaSatiri(dunya) {
   const li = document.createElement("li");
@@ -25,12 +27,12 @@ function dunyaSatiri(dunya) {
   return li;
 }
 
-async function girisEkrani() {
+export async function girisEkrani() {
   const dunyalar = await dunyalariListele();
   const parca = sablon("giris");
   const form = parca.querySelector("form");
   const levha = parca.querySelector(".levha");
-  const hata = parca.querySelector("#ad-hata");
+  const adHatasi = parca.querySelector("#ad-hata");
   const turler = parca.querySelector(".turler");
 
   Object.entries(DUNYA_TURLERI).forEach(([anahtar, tur], i) => {
@@ -65,7 +67,7 @@ async function girisEkrani() {
 
   form.elements.ad.addEventListener("input", () => {
     if (adiDuzelt(form.elements.ad.value)) {
-      hata.textContent = "";
+      adHatasi.textContent = "";
       form.elements.ad.removeAttribute("aria-invalid");
     }
     ciz();
@@ -83,7 +85,7 @@ async function girisEkrani() {
     if (kaydediliyor) return;
     kayitHatasi.textContent = "";
     if (!adiDuzelt(form.elements.ad.value)) {
-      hata.textContent = "Dünyana bir ad yaz.";
+      adHatasi.textContent = "Dünyana bir ad yaz.";
       form.elements.ad.setAttribute("aria-invalid", "true");
       form.elements.ad.focus();
       return;
@@ -96,11 +98,12 @@ async function girisEkrani() {
         tur: form.elements.tur.value,
         aciklama: form.elements.aciklama.value,
       });
-      await dunyaKaydet(dunya);
+      await dunyaEkle(dunya);
+      kaliciSaklamaIste(); // Cevabı beklemeye gerek yok.
       location.hash = `#/dunya/${dunya.kimlik}`;
-    } catch (sorun) {
-      console.error(sorun);
-      kayitHatasi.textContent = "Dünya kaydedilemedi. Yazdıkların duruyor, yeniden deneyebilirsin.";
+    } catch (hata) {
+      console.error(hata);
+      kayitHatasi.textContent = `Dünya kaydedilemedi, yazdıkların duruyor. ${hataMesaji(hata)}`;
       kaydediliyor = false;
       dugme.removeAttribute("aria-disabled");
     }
@@ -113,37 +116,3 @@ async function girisEkrani() {
   }
   return { parca, baslik: "evrenisty" };
 }
-
-async function dunyaEkrani(kimlik) {
-  const dunya = await dunyaGetir(kimlik);
-  if (!dunya) {
-    return { parca: sablon("yok"), baslik: "Bulunamadı - evrenisty" };
-  }
-  const parca = sablon("dunya");
-  const levha = parca.querySelector(".levha");
-  parca.querySelector(".dunya").dataset.tur = dunya.tur;
-  parca.querySelector(".dunya-tur").textContent = DUNYA_TURLERI[dunya.tur].ad;
-  parca.querySelector("h1").textContent = dunya.ad;
-  const aciklama = parca.querySelector(".dunya-aciklama");
-  if (dunya.aciklama) aciklama.textContent = dunya.aciklama;
-  else aciklama.remove();
-  levha.append(takimyildizCiz(dunya.ad));
-  return { parca, baslik: `${dunya.ad} - evrenisty` };
-}
-
-let sira = 0;
-async function goster({ ilk = false } = {}) {
-  const benim = ++sira;
-  const eslesme = location.hash.match(/^#\/dunya\/([\w-]+)$/);
-  const ekran = eslesme ? await dunyaEkrani(eslesme[1]) : await girisEkrani();
-  if (benim !== sira) return; // bu arada başka bir ekrana geçildi
-  document.title = ekran.baslik;
-  ana.replaceChildren(ekran.parca);
-  if (!ilk) {
-    window.scrollTo(0, 0);
-    ana.querySelector("h1[tabindex]")?.focus();
-  }
-}
-
-window.addEventListener("hashchange", () => goster());
-goster({ ilk: true });

@@ -164,6 +164,34 @@ textarea { padding: 0.7rem 0.85rem; background: var(--derin); resize: vertical; 
 .dunya h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); overflow-wrap: anywhere; }
 .dunya-aciklama { font-size: 1.25rem; white-space: pre-line; overflow-wrap: anywhere; }
 
+.dunya-islemleri { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+.yazi-dugme {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soluk);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.yazi-dugme:hover { color: var(--hata); }
+
+.onay {
+  width: min(100% - 2.5rem, 30rem);
+  padding: 2rem;
+  border: 1px solid var(--cizgi);
+  border-radius: 2px;
+  background: var(--gece);
+  color: inherit;
+}
+.onay::backdrop { background: rgb(9 17 20 / 0.75); }
+.onay h2 { margin-bottom: 0.75rem; font-size: 1.75rem; overflow-wrap: anywhere; }
+.onay .hata { margin-top: 0.75rem; }
+.onay-dugmeleri { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.dugme.tehlikeli { background: var(--hata); }
+.dugme.tehlikeli:hover { background: #f8bcb2; }
+
 .yok { display: grid; gap: 1rem; }
 .yok h1 { font-size: 2.5rem; }
 

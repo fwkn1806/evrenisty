@@ -1,12 +1,13 @@
 # Veri şeması (sürüm 1)
 
-Bir dünyanın bütün verisi tek bir JSON nesnesidir. İki taraf da bu yapıya uyar. Değişiklik gerekiyorsa Claude'a önerilir, şemayı o günceller.
+Bir dünyanın bütün verisi tek bir JSON nesnesidir. Yapı değişirse önce bu dosya güncellenir.
 
 ## Genel kurallar
 
 - Her `kimlik` bir metindir (`crypto.randomUUID()`), aynı dünyanın içinde bir kez geçer ve sonradan değişmez.
 - Kayıtlar birbirine isimle değil **kimlikle** bağlanır. İsim değişince bağ kopmaz.
 - Tarihler ISO 8601 biçiminde ve UTC'dir: `2026-12-26T15:00:00.000Z`.
+- `guncelleme`'yi yalnızca `js/depo.js` yazar ve her kayıtta ileri alır.
 - Boş alan silinmez: metin için `""`, liste için `[]`, seçilmemiş değer için `null` yazılır.
 
 ## Dünya
