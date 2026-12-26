@@ -64,6 +64,10 @@ button { cursor: pointer; }
 :focus:not(:focus-visible), [tabindex="-1"]:focus { outline: none; }
 * { scrollbar-width: thin; scrollbar-color: #3b3a35 transparent; }
 
+@media (hover: none) {
+  .fareyle { display: none; }
+}
+
 .gizli-metin {
   position: absolute;
   width: 1px;

@@ -168,8 +168,9 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     clearTimeout(durumSaati);
     durum.classList.remove("soluyor");
     if (oturum.durum === "hata") {
+      const silinmis = oturum.hata.kod === "YOK"; // Dünya bellekte hâlâ duruyor.
       durum.replaceChildren(h("span", { class: "hata-yazisi", role: "alert", title: hataMesaji(oturum.hata) }, "Kaydedilemedi"),
-        h("button", { type: "button", class: "yazi-dugme", onclick: () => oturum.bosalt() }, "Yeniden dene"));
+        h("button", { type: "button", class: "yazi-dugme", onclick: () => (silinmis ? oturum.geriGetir().catch(hataBildir) : oturum.bosalt()) }, silinmis ? "Dünyayı geri getir" : "Yeniden dene"));
       if (sonHata !== oturum.hata.kod) bildir(`Yazdıkların kaydedilemedi, ekranda duruyor. ${hataMesaji(oturum.hata)}`, { sure: 12000 });
       sonHata = oturum.hata.kod;
       return;
@@ -187,7 +188,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
 
   const sayfaYeri = h("div", { class: "sayfa-yeri", tabindex: "-1" });
   const panel = panelKur(baglam, { kapat: () => panelDurumu(false) });
-  const govde = h("div", { class: "calisma", style: pigment(oturum.dunya.renk) },
+  const govde = h("div", { class: "calisma" },
     menu,
     h("div", { class: "perde", onclick: () => {
       menuDurumu(false);
@@ -197,7 +198,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     panel.oge,
     h("div", { class: "odak-cikis" },
       h("span", { class: "odak-sayac" }),
-      h("button", { type: "button", class: "yazi-dugme", onclick: () => odakModu(false) }, "Çık", h("kbd", {}, "Esc"))));
+      h("button", { type: "button", class: "yazi-dugme", onclick: () => odakModu(false) }, "Çık", h("kbd", { class: "fareyle" }, "Esc"))));
 
   function menuDurumu(acik = !govde.classList.contains(dar.matches ? "menu-ustte" : "menu-acik")) {
     if (dar.matches) {
@@ -304,7 +305,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
         if (satir && kart) satir.textContent = kartAdi(kart);
       }
     } else {
-      govde.style.setProperty("--pigment", pigment(dunya.renk)["--pigment"]);
+      renkVer();
       if (olay.tur !== "kayit" || !sayfaYeri.contains(document.activeElement)) menuCiz();
       konumDunya.textContent = dunya.ad;
     }
@@ -313,6 +314,11 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     if (govde.classList.contains("odak")) sayac.textContent = sayfa.sayac();
     document.title = baslik();
   });
+
+  // Sayfanın kökünde durur ki pencereler ve bildirimler de dünyanın rengini alsın.
+  function renkVer() {
+    document.documentElement.style.setProperty("--pigment", pigment(oturum.dunya.renk)["--pigment"]);
+  }
 
   /* Klavye ve pencere */
 
@@ -352,6 +358,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     },
     git,
     acilinca() {
+      renkVer();
       document.addEventListener("keydown", tus);
       document.addEventListener("visibilitychange", gizlendi);
       document.addEventListener("fullscreenchange", tamEkranDegisti);
@@ -362,6 +369,7 @@ export async function calismaEkrani(kimlik, ilkAlt) {
     birak() {
       sayfa?.birak?.();
       oturum.bosalt();
+      document.documentElement.style.removeProperty("--pigment");
       document.removeEventListener("keydown", tus);
       document.removeEventListener("visibilitychange", gizlendi);
       document.removeEventListener("fullscreenchange", tamEkranDegisti);

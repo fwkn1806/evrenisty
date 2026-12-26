@@ -5,11 +5,12 @@
 //                                 duraklamada değişir. kimlik: kart ya da "dunya"
 //   oturum.degistir(islev, gor)   Tek seferlik işler: ekleme, silme, bağ
 //   oturum.bosalt()               Bekleyen yazıları hemen kaydeder
+//   oturum.geriGetir()            Depodan silinmiş dünyayı ekrandaki haliyle yeniden kaydeder
 //   oturum.dinle(islev)           Olaylar: { tur: "yazi" | "yapi" | "kayit" | "durum" }
 //
 // Kayıt başarısız olursa yazılanlar bekleyenlerde kalır ve yeniden denenir.
 
-import { dunyaDegistir, dunyaGetir, gorselleriTemizle } from "../depo.js";
+import { dunyaDegistir, dunyaEkle, dunyaGetir, gorselleriTemizle } from "../depo.js";
 import { dunyaDuzenle, kartBul, kartDegistir, kartEkle } from "../islem.js";
 
 const DURAKLAMA = 450;
@@ -106,6 +107,11 @@ class Oturum {
       }
     });
     return this.#sira;
+  }
+
+  async geriGetir() {
+    await dunyaEkle(this.dunya);
+    return this.bosalt();
   }
 
   async degistir(islev, gorseller) {

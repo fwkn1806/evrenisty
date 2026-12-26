@@ -160,7 +160,7 @@ li:hover > .satir-sil, li:focus-within > .satir-sil { opacity: 1; }
 .ara-liste .ara-ad { overflow: hidden; font: 400 1.125rem/1.3 var(--metin); text-overflow: ellipsis; white-space: nowrap; }
 .ara-liste .ara-not { overflow: hidden; color: var(--kursun); font-size: 0.8125rem; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .ara-liste [aria-selected="true"] { background: var(--bazalt); color: var(--kemik); }
-.ara-liste [aria-selected="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--pigment, var(--kemik)); }
+.ara-liste [aria-selected="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--pigment); }
 .ara-liste [aria-selected="true"] .ara-not { color: var(--kul); }
 .ara-liste .ilk-ekle { margin-top: 0.6rem; }
 .ara-liste .ilk-ekle::after { content: ""; position: absolute; inset: -0.3rem 1.5rem auto; border-top: 1px solid var(--cizgi); }
