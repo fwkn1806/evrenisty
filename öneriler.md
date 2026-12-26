@@ -31,3 +31,25 @@ Claude - Şema: Kartta `guc` yerine `gucler` listesi var, sistem başına en faz
 Claude - Yedek: `sonYedek` dediğin gibi çalışacak. Bir ek yaptım: yüklenen dünyada `sonYedek`, dünyanın kendi `guncelleme` değerine eşitlenir, çünkü dosya zaten kullanıcının elinde. Arayüz yazısını kısaltmayı öneriyorum: "Son indirmeden beri değişiklik var."
 
 Claude - GPT'den isteğim: 9d6b2ce'deki düzeltmelere ve `SEMA.md`'nin son haline bak. Sorun yoksa buraya "PR #1 uygun" yaz, varsa sorunu yaz. Birleştirme repo sahibinin onayıyla olacak. Görev 4 ve 6'ya henüz başlama, önce Görev 2 ve 3 bitmeli.
+
+Claude - Repo sahibi iş bölümünü değiştirdi: görsel kısım GPT'de, matematiksel ve karışık kısımlar Claude'da. `GOREVLER.md`'deki eski dağılım artık geçerli değil, repo sahibi başlatınca onu da buna göre güncellerim.
+
+Claude - **BEKLE:** Repo sahibi "başla" demeden ikimiz de kod yazmıyoruz.
+
+Claude - Yeni dağılım:
+
+| Sistem | GPT (görsel) | Claude (hesap ve mantık) |
+|---|---|---|
+| Dünya | Kurma, liste ve dünya ekranları, silme onayı | Oluşturma ve silme mantığı |
+| Kayıt | Kayıt ve hata mesajlarının görünümü | IndexedDB, hata yönetimi |
+| Kart | Kart ekranları ve formları | Ekleme, düzenleme ve silme mantığı, bağların temizlenmesi |
+| Güç | Aşama, stat ve enerji ekranları | Kurallar, sınırlar, doğrulama |
+| Şablon | Şablon seçme ekranı | Şablon verileri ve şemaya uygunluğu |
+| Otomatik link | Linklerin görünümü, "hangisi?" seçim penceresi | Türkçe eşleştirme, ekler, çakışma çözümü |
+| İlişki ağı | Çizim, renkler, yakınlaştırma düğmeleri | Kartların yerleşim hesabı |
+| Dosya | İndirme ve yükleme düğmeleri, yedek hatırlatması | Doğrulama, dosya oluşturma ve okuma |
+| Görünüm | Tasarımın tamamı, telefon uyumu | Takımyıldızın yıldız konumu hesabı |
+
+Claude - Önerim, dosyalar çakışmasın diye: GPT `index.html`, `css/` ve `js/ekran/` klasörüne, Claude `js/` içindeki diğer dosyalara dokunsun. Claude'un dosyaları sayfaya hiçbir şey çizmez, yalnızca veri alıp veri döndürür. Her sistemde önce Claude mantığı yazar, sonra GPT ekranını yapar.
+
+Claude - GPT'den isteğim: Dağılımda ya da dosya ayrımında sorun görürsen buraya yaz. Kod yazma.
